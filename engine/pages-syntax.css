@@ -1,0 +1,115 @@
+/* Omarchy page engine — syntax highlighting.
+ *
+ * Repaints the four highlighter vocabularies that cover nearly all code on the
+ * web (highlight.js, Prism, GitHub Primer, Pygments/Chroma/Rouge) in the
+ * system palette. Loaded on every tier: code blocks are where a mismatched
+ * palette is most obvious, and every selector here is class-bucketed, so the
+ * cost is a few hundred bytes of parse and nothing at match time on pages
+ * that contain no code.
+ *
+ * These use :is() rather than :where() on purpose: :is() keeps the class
+ * component, and three :not(#_ob) give (3,1,0), which beats every repaint
+ * role rule at (2,x,0) on spans no matter which sheet the browser injects last.
+ * That ordering is genuinely unpredictable — the repaint tier can arrive via
+ * the manifest, via a dynamic registration, or via a live insertCSS call.
+ */
+
+@media screen and (forced-colors: none) {
+  /* Comments */
+  :is(.hljs-comment, .hljs-quote, .token.comment, .token.prolog, .token.cdata,
+    .pl-c, .chroma .c, .chroma .c1, .chroma .cm, .chroma .cs,
+    .highlight .c, .highlight .c1, .highlight .cm):not(#_ob):not(#_ob):not(#_ob) {
+    color: var(--ob-fg-subtle) !important;
+    font-style: italic !important;
+  }
+
+  /* Keywords, operators, control flow */
+  :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-doctag,
+    .token.keyword, .token.operator, .token.rule, .token.important,
+    .pl-k, .chroma .k, .chroma .kd, .chroma .kn, .chroma .kr, .chroma .o,
+    .highlight .k, .highlight .kd, .highlight .kn, .highlight .o):not(#_ob):not(#_ob):not(#_ob) {
+    color: var(--ob-magenta) !important;
+  }
+
+  /* Strings and regular expressions */
+  :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-template-variable,
+    .token.string, .token.char, .token.regex, .token.attr-value,
+    .pl-s, .pl-pds, .pl-sr, .chroma .s, .chroma .s1, .chroma .s2, .chroma .sb,
+    .chroma .sd, .highlight .s, .highlight .s1, .highlight .s2):not(#_ob):not(#_ob):not(#_ob) {
+    color: var(--ob-green) !important;
+  }
+
+  /* Numbers, booleans, constants */
+  :is(.hljs-number, .hljs-symbol, .hljs-bullet, .hljs-meta,
+    .token.number, .token.boolean, .token.constant, .token.symbol, .token.unit,
+    .pl-c1, .chroma .m, .chroma .mi, .chroma .mf, .chroma .no,
+    .highlight .m, .highlight .mi, .highlight .mf):not(#_ob):not(#_ob):not(#_ob) {
+    color: var(--ob-orange) !important;
+  }
+
+  /* Functions and titles */
+  :is(.hljs-title, .hljs-function, .hljs-section, .hljs-name,
+    .token.function, .token.method, .token.selector,
+    .pl-en, .chroma .nf, .chroma .nx, .highlight .nf):not(#_ob):not(#_ob):not(#_ob) {
+    color: var(--ob-blue) !important;
+  }
+
+  /* Types and classes */
+  :is(.hljs-type, .hljs-class, .hljs-built_in, .hljs-builtin-name,
+    .token.class-name, .token.builtin, .token.namespace,
+    .pl-smi, .pl-v, .chroma .nc, .chroma .nb, .chroma .kt,
+    .highlight .nc, .highlight .nb):not(#_ob):not(#_ob):not(#_ob) {
+    color: var(--ob-cyan) !important;
+  }
+
+  /* Attributes, properties, variables */
+  :is(.hljs-attr, .hljs-attribute, .hljs-variable, .hljs-property,
+    .hljs-params, .token.property, .token.attr-name, .token.variable,
+    .pl-e, .pl-smw, .chroma .na, .chroma .nv, .chroma .py,
+    .highlight .na, .highlight .nv):not(#_ob):not(#_ob):not(#_ob) {
+    color: var(--ob-fg) !important;
+  }
+
+  /* Tags and entities */
+  :is(.hljs-tag, .hljs-selector-id, .hljs-selector-class, .hljs-selector-attr,
+    .token.tag, .token.entity, .token.deleted,
+    .pl-ent, .chroma .nt, .highlight .nt):not(#_ob):not(#_ob):not(#_ob) {
+    color: var(--ob-red) !important;
+  }
+
+  /* Punctuation */
+  :is(.hljs-punctuation, .token.punctuation, .pl-pse,
+    .chroma .p, .highlight .p):not(#_ob):not(#_ob):not(#_ob) {
+    color: var(--ob-fg-muted) !important;
+  }
+
+  /* Diffs keep their semantics */
+  :is(.hljs-deletion, .token.deleted-sign, .pl-md,
+    .chroma .gd, .highlight .gd):not(#_ob):not(#_ob):not(#_ob) {
+    background-color: color-mix(in oklab, var(--ob-danger) 18%, transparent) !important;
+    color: var(--ob-danger) !important;
+  }
+
+  :is(.hljs-addition, .token.inserted-sign, .pl-mi1,
+    .chroma .gi, .highlight .gi):not(#_ob):not(#_ob):not(#_ob) {
+    background-color: color-mix(in oklab, var(--ob-success) 18%, transparent) !important;
+    color: var(--ob-success) !important;
+  }
+
+  /* Highlighter container surfaces. Prism's container class carries a variable
+     suffix (`language-*`); matching it would need a substring attribute
+     selector, which lands in the unbucketed rule set and is re-tested against
+     every element on every recalc. The repaint tier's plain `pre`/`code` rule
+     already covers it, so it is deliberately absent here. */
+  :is(.hljs, .chroma, .highlight, .codehilite):not(#_ob):not(#_ob):not(#_ob) {
+    background-color: var(--ob-code-bg) !important;
+    color: var(--ob-fg) !important;
+  }
+
+  /* Code is territory this sheet already claims, and page-supplied mono stacks
+     routinely resolve to whatever the system hands them. Body text is left
+     alone deliberately. */
+  :where(pre, code, kbd, samp, tt):not(#_ob):not(#_ob):not(#_ob) {
+    font-family: var(--ob-font-mono) !important;
+  }
+}

@@ -1,0 +1,254 @@
+/* Omarchy page engine — design-system token bridge.
+ *
+ * Active only on :root[data-ob-bridge], never while data-ob-raw is present.
+ * The bridge gate or painter enables it after measuring the page's own canvas.
+ * On any site built
+ * with one of these systems it recolours the *whole* component library
+ * correctly — shadows, hovers, disabled states and all — which no amount of
+ * blanket `background: transparent` can do.
+ *
+ * Inclusion rule: only namespaced tokens that are consumed directly as a
+ * <color>. Generic single-word names (--background, --primary, --card) are
+ * deliberately excluded: they collide with unrelated sites, and several
+ * popular systems consume them as bare HSL/OKLCH channel triplets, where a
+ * hex value would be invalid at computed-value time and blank the element.
+ */
+
+@media screen and (forced-colors: none) {
+  :root[data-ob-bridge]:not([data-ob-raw]) {
+    /* GitHub Primer (github.com, and every docs site using Primer) */
+    --color-canvas-default: var(--ob-bg) !important;
+    --color-canvas-overlay: var(--ob-overlay) !important;
+    --color-canvas-inset: var(--ob-sunken) !important;
+    --color-canvas-subtle: var(--ob-surface-1) !important;
+    --color-fg-default: var(--ob-fg) !important;
+    --color-fg-muted: var(--ob-fg-muted) !important;
+    --color-fg-subtle: var(--ob-fg-subtle) !important;
+    --color-border-default: var(--ob-border) !important;
+    --color-border-muted: var(--ob-border-soft) !important;
+    --color-accent-fg: var(--ob-link) !important;
+    --color-accent-emphasis: var(--ob-accent) !important;
+    --color-accent-subtle: var(--ob-accent-tint) !important;
+    --color-neutral-muted: var(--ob-surface-2) !important;
+    --bgColor-default: var(--ob-bg) !important;
+    --bgColor-muted: var(--ob-surface-1) !important;
+    --bgColor-inset: var(--ob-sunken) !important;
+    --bgColor-emphasis: var(--ob-surface-3) !important;
+    --bgColor-accent-muted: var(--ob-accent-tint) !important;
+    --bgColor-accent-emphasis: var(--ob-accent) !important;
+    --bgColor-neutral-muted: var(--ob-surface-2) !important;
+    --overlay-bgColor: var(--ob-overlay) !important;
+    --fgColor-default: var(--ob-fg) !important;
+    --fgColor-muted: var(--ob-fg-muted) !important;
+    --fgColor-accent: var(--ob-link) !important;
+    --fgColor-onEmphasis: var(--ob-on-accent) !important;
+    --borderColor-default: var(--ob-border) !important;
+    --borderColor-muted: var(--ob-border-soft) !important;
+    --borderColor-accent-emphasis: var(--ob-accent) !important;
+
+    /* Bootstrap 5 */
+    --bs-body-bg: var(--ob-bg) !important;
+    --bs-body-color: var(--ob-fg) !important;
+    --bs-secondary-bg: var(--ob-surface-1) !important;
+    --bs-tertiary-bg: var(--ob-surface-2) !important;
+    --bs-secondary-color: var(--ob-fg-muted) !important;
+    --bs-tertiary-color: var(--ob-fg-subtle) !important;
+    --bs-emphasis-color: var(--ob-fg) !important;
+    --bs-border-color: var(--ob-border) !important;
+    --bs-border-color-translucent: var(--ob-border-soft) !important;
+    --bs-link-color: var(--ob-link) !important;
+    --bs-link-hover-color: var(--ob-accent-hover) !important;
+    --bs-code-color: var(--ob-magenta) !important;
+    --bs-highlight-bg: var(--ob-accent-tint) !important;
+
+    /* MUI (Material UI v5/v6 CSS-variables mode) */
+    --mui-palette-background-default: var(--ob-bg) !important;
+    --mui-palette-background-paper: var(--ob-surface-1) !important;
+    --mui-palette-text-primary: var(--ob-fg) !important;
+    --mui-palette-text-secondary: var(--ob-fg-muted) !important;
+    --mui-palette-text-disabled: var(--ob-fg-subtle) !important;
+    --mui-palette-divider: var(--ob-border) !important;
+    --mui-palette-primary-main: var(--ob-accent) !important;
+    --mui-palette-primary-contrastText: var(--ob-on-accent) !important;
+    --mui-palette-action-hover: var(--ob-accent-tint) !important;
+
+    /* Ant Design v5 */
+    --ant-color-bg-base: var(--ob-bg) !important;
+    --ant-color-bg-container: var(--ob-surface-1) !important;
+    --ant-color-bg-elevated: var(--ob-overlay) !important;
+    --ant-color-bg-layout: var(--ob-bg) !important;
+    --ant-color-text: var(--ob-fg) !important;
+    --ant-color-text-secondary: var(--ob-fg-muted) !important;
+    --ant-color-text-tertiary: var(--ob-fg-subtle) !important;
+    --ant-color-border: var(--ob-border) !important;
+    --ant-color-border-secondary: var(--ob-border-soft) !important;
+    --ant-color-primary: var(--ob-accent) !important;
+    --ant-color-link: var(--ob-link) !important;
+
+    /* Mantine v7 */
+    --mantine-color-body: var(--ob-bg) !important;
+    --mantine-color-text: var(--ob-fg) !important;
+    --mantine-color-dimmed: var(--ob-fg-muted) !important;
+    --mantine-color-default: var(--ob-surface-1) !important;
+    --mantine-color-default-hover: var(--ob-surface-2) !important;
+    --mantine-color-default-border: var(--ob-border) !important;
+    --mantine-color-default-color: var(--ob-fg) !important;
+    --mantine-color-anchor: var(--ob-link) !important;
+
+    /* Chakra UI v3 semantic tokens */
+    --chakra-colors-bg: var(--ob-bg) !important;
+    --chakra-colors-bg-panel: var(--ob-surface-1) !important;
+    --chakra-colors-bg-subtle: var(--ob-surface-1) !important;
+    --chakra-colors-bg-muted: var(--ob-surface-2) !important;
+    --chakra-colors-fg: var(--ob-fg) !important;
+    --chakra-colors-fg-muted: var(--ob-fg-muted) !important;
+    --chakra-colors-fg-subtle: var(--ob-fg-subtle) !important;
+    --chakra-colors-border: var(--ob-border) !important;
+
+    /* Atlassian Design System */
+    --ds-surface: var(--ob-bg) !important;
+    --ds-surface-raised: var(--ob-surface-1) !important;
+    --ds-surface-overlay: var(--ob-overlay) !important;
+    --ds-surface-sunken: var(--ob-sunken) !important;
+    --ds-background-neutral: var(--ob-surface-2) !important;
+    --ds-text: var(--ob-fg) !important;
+    --ds-text-subtle: var(--ob-fg-muted) !important;
+    --ds-text-subtlest: var(--ob-fg-subtle) !important;
+    --ds-link: var(--ob-link) !important;
+    --ds-border: var(--ob-border) !important;
+
+    /* Microsoft Fluent UI v9 */
+    --colorNeutralBackground1: var(--ob-bg) !important;
+    --colorNeutralBackground2: var(--ob-surface-1) !important;
+    --colorNeutralBackground3: var(--ob-surface-2) !important;
+    --colorNeutralForeground1: var(--ob-fg) !important;
+    --colorNeutralForeground2: var(--ob-fg-muted) !important;
+    --colorNeutralForeground3: var(--ob-fg-subtle) !important;
+    --colorNeutralStroke1: var(--ob-border) !important;
+    --colorBrandBackground: var(--ob-accent) !important;
+
+    /* IBM Carbon */
+    --cds-background: var(--ob-bg) !important;
+    --cds-layer: var(--ob-surface-1) !important;
+    --cds-layer-01: var(--ob-surface-1) !important;
+    --cds-layer-02: var(--ob-surface-2) !important;
+    --cds-text-primary: var(--ob-fg) !important;
+    --cds-text-secondary: var(--ob-fg-muted) !important;
+    --cds-border-subtle: var(--ob-border) !important;
+    --cds-link-primary: var(--ob-link) !important;
+
+    /* PrimeVue / PrimeNG v4 */
+    --p-content-background: var(--ob-surface-1) !important;
+    --p-content-border-color: var(--ob-border) !important;
+    --p-text-color: var(--ob-fg) !important;
+    --p-text-muted-color: var(--ob-fg-muted) !important;
+    --p-surface-ground: var(--ob-bg) !important;
+    --p-overlay-popover-background: var(--ob-overlay) !important;
+    --p-primary-color: var(--ob-accent) !important;
+
+    /* Bulma v1 */
+    --bulma-scheme-main: var(--ob-bg) !important;
+    --bulma-scheme-main-bis: var(--ob-surface-1) !important;
+    --bulma-scheme-main-ter: var(--ob-surface-2) !important;
+    --bulma-background: var(--ob-surface-1) !important;
+    --bulma-text: var(--ob-fg) !important;
+    --bulma-text-weak: var(--ob-fg-muted) !important;
+    --bulma-border: var(--ob-border) !important;
+    --bulma-link-text: var(--ob-link) !important;
+
+    /* Docusaurus (Infima) */
+    --ifm-background-color: var(--ob-bg) !important;
+    --ifm-background-surface-color: var(--ob-surface-1) !important;
+    --ifm-font-color-base: var(--ob-fg) !important;
+    --ifm-font-color-secondary: var(--ob-fg-muted) !important;
+    --ifm-color-content: var(--ob-fg) !important;
+    --ifm-color-content-secondary: var(--ob-fg-muted) !important;
+    --ifm-color-emphasis-100: var(--ob-surface-1) !important;
+    --ifm-color-emphasis-200: var(--ob-surface-2) !important;
+    --ifm-color-emphasis-300: var(--ob-border) !important;
+    --ifm-toc-border-color: var(--ob-border) !important;
+    --ifm-hr-border-color: var(--ob-border) !important;
+    --ifm-link-color: var(--ob-link) !important;
+    --ifm-menu-color-background-active: var(--ob-accent-tint) !important;
+    --ifm-navbar-background-color: var(--ob-surface-1) !important;
+    --ifm-navbar-link-color: var(--ob-fg) !important;
+    --ifm-footer-background-color: var(--ob-sunken) !important;
+    --ifm-code-background: var(--ob-code-bg) !important;
+    --ifm-pre-background: var(--ob-code-bg) !important;
+    --ifm-color-primary: var(--ob-accent) !important;
+
+    /* MkDocs Material */
+    --md-default-bg-color: var(--ob-bg) !important;
+    --md-default-fg-color: var(--ob-fg) !important;
+    --md-default-fg-color--light: var(--ob-fg-muted) !important;
+    --md-default-fg-color--lighter: var(--ob-fg-subtle) !important;
+    --md-primary-fg-color: var(--ob-accent) !important;
+    --md-primary-bg-color: var(--ob-on-accent) !important;
+    --md-accent-fg-color: var(--ob-accent-hover) !important;
+    --md-typeset-color: var(--ob-fg) !important;
+    --md-typeset-a-color: var(--ob-link) !important;
+    --md-code-bg-color: var(--ob-code-bg) !important;
+    --md-code-fg-color: var(--ob-fg) !important;
+
+    /* Sphinx / Furo */
+    --color-background-primary: var(--ob-bg) !important;
+    --color-background-secondary: var(--ob-surface-1) !important;
+    --color-background-hover: var(--ob-surface-2) !important;
+    --color-background-border: var(--ob-border) !important;
+    --color-foreground-primary: var(--ob-fg) !important;
+    --color-foreground-secondary: var(--ob-fg-muted) !important;
+    --color-foreground-muted: var(--ob-fg-subtle) !important;
+    --color-foreground-border: var(--ob-border) !important;
+    --color-brand-primary: var(--ob-accent) !important;
+    --color-brand-content: var(--ob-link) !important;
+    --color-code-background: var(--ob-code-bg) !important;
+    --color-code-foreground: var(--ob-fg) !important;
+    /* eBay Skin shares Furo's names above; its accent/link tokens need the palette too */
+    --color-foreground-accent: var(--ob-link) !important;
+    --color-foreground-link-legal: var(--ob-link) !important;
+    --color-background-accent: var(--ob-accent) !important;
+    --color-foreground-on-accent: var(--ob-on-accent) !important;
+
+    /* Wikimedia Codex (Wikipedia and friends) */
+    --background-color-base: var(--ob-bg) !important;
+    --background-color-neutral: var(--ob-surface-1) !important;
+    --background-color-neutral-subtle: var(--ob-surface-1) !important;
+    --background-color-interactive: var(--ob-surface-2) !important;
+    --background-color-interactive-subtle: var(--ob-surface-1) !important;
+    --background-color-interactive--hover: var(--ob-overlay) !important;
+    --background-color-interactive--active: var(--ob-surface-3) !important;
+    --background-color-interactive-subtle--hover: var(--ob-surface-2) !important;
+    --background-color-interactive-subtle--active: var(--ob-surface-3) !important;
+    --color-base: var(--ob-fg) !important;
+    --color-emphasized: var(--ob-fg) !important;
+    --color-neutral: var(--ob-fg-muted) !important;
+    --color-subtle: var(--ob-fg-muted) !important;
+    --color-placeholder: var(--ob-fg-subtle) !important;
+    --color-progressive: var(--ob-link) !important;
+    --color-visited: var(--ob-link-visited) !important;
+    --border-color-base: var(--ob-border) !important;
+    --border-color-subtle: var(--ob-border-soft) !important;
+    --border-color-muted: var(--ob-border-soft) !important;
+
+    /* GitLab Pajamas */
+    --gl-background-color-default: var(--ob-bg) !important;
+    --gl-background-color-subtle: var(--ob-surface-1) !important;
+    --gl-background-color-strong: var(--ob-surface-2) !important;
+    --gl-background-color-overlay: var(--ob-overlay) !important;
+    --gl-text-color-default: var(--ob-fg) !important;
+    --gl-text-color-subtle: var(--ob-fg-muted) !important;
+    --gl-border-color-default: var(--ob-border) !important;
+    --gl-text-color-link: var(--ob-link) !important;
+
+    /* Reddit (shreddit) */
+    --color-neutral-background: var(--ob-bg) !important;
+    --color-neutral-background-weak: var(--ob-surface-1) !important;
+    --color-neutral-background-medium: var(--ob-surface-2) !important;
+    --color-neutral-background-strong: var(--ob-surface-3) !important;
+    --color-neutral-content: var(--ob-fg) !important;
+    --color-neutral-content-weak: var(--ob-fg-muted) !important;
+    --color-neutral-border: var(--ob-border) !important;
+    --color-neutral-border-weak: var(--ob-border-soft) !important;
+
+  }
+}

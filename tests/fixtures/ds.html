@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>design system fixture</title>
+<style>
+:root{--brand:#4f46e5;--surface:#ffffff;--ink:#111827;--ink-2:#6b7280;--line:#e5e7eb}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:#f9fafb}
+.topbar{display:flex;align-items:center;gap:24px;padding:14px 32px;background:linear-gradient(90deg,#4f46e5,#9333ea);color:#fff}
+.topbar a{color:#e0e7ff;text-decoration:none}
+.hero{position:relative;height:220px;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .copy{position:absolute;left:32px;bottom:24px;color:#fff;font-size:28px;font-weight:700}
+.hero .copy small{display:block;font-size:15px;font-weight:400;color:#f3f4f6}
+.wrap{display:grid;grid-template-columns:220px 1fr;gap:24px;padding:24px 32px}
+.side a{display:flex;gap:8px;align-items:center;padding:6px 8px;color:var(--ink-2);text-decoration:none;border-radius:6px}
+.side a.active{background:#eef2ff;color:var(--brand)}
+.icon{width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%234f46e5'/%3E%3C/svg%3E")}
+app-card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+app-card h3{margin:0 0 6px}
+app-meta{display:block;color:var(--ink-2);font-size:13px}
+.btn{display:inline-block;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit}
+.btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn-grad{background:linear-gradient(#fafafa,#e5e7eb);color:#111}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;background:#dcfce7;color:#166534;font-size:12px}
+.chip.warn{background:#fef3c7;color:#92400e}
+.alert{padding:12px 16px;border-radius:8px;background:#fef2f2;color:#991b1b;border:1px solid #fecaca;margin:12px 0}
+.panel-dark{background:#111827;color:#f9fafb;padding:16px;border-radius:12px}
+.panel-dark app-meta{color:#9ca3af}
+.promo{padding:28px;border-radius:12px;background:linear-gradient(135deg,#fde68a,#fca5a5);color:#1f2937;margin:16px 0}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+th{color:var(--ink-2);font-weight:600}
+input,select{padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+pre{background:#f3f4f6;padding:12px;border-radius:8px}
+.toggle{display:inline-block;width:36px;height:20px;border-radius:10px;background:#4f46e5;position:relative;vertical-align:middle}
+.toggle::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+</style></head>
+<body>
+<div class="topbar"><strong>Acme UI</strong><a href="#">Docs</a><a href="#">Components</a><a href="#">Blog</a></div>
+<div class="hero"><img src="hero.jpg" alt=""><div class="copy">Build faster<small>White text over a photo, laid out with position:absolute</small></div></div>
+<div class="wrap">
+ <nav class="side"><a class="active" href="#"><i class="icon"></i>Overview</a><a href="#"><i class="icon"></i>Buttons</a><a href="#"><i class="icon"></i>Forms</a></nav>
+ <main>
+  <app-card><h3>Custom element card</h3><app-meta>Light DOM custom element with a white surface and grey meta text</app-meta>
+   <p><button class="btn">Default</button> <button class="btn btn-primary">Primary</button> <button class="btn btn-grad">Gradient</button> <span class="chip">Active</span> <span class="chip warn">Pending</span> <span class="toggle" role="switch" aria-checked="true"></span></p></app-card>
+  <ds-card></ds-card>
+  <div class="alert">Your trial ends in 3 days.</div>
+  <div class="panel-dark"><strong>Dark panel inside a light page</strong><app-meta>Muted text inside the dark panel</app-meta></div>
+  <div class="promo"><strong>Gradient promo block</strong> with dark text on a warm gradient.</div>
+  <table><thead><tr><th>Name</th><th>Status</th><th>Owner</th></tr></thead>
+   <tbody><tr><td>Billing</td><td><span class="chip">Live</span></td><td>Ana</td></tr><tr><td>Search</td><td><span class="chip warn">Beta</span></td><td>Raj</td></tr></tbody></table>
+  <p><input value="Text input"> <select><option>Select</option></select></p>
+  <pre><code>const x = 1; // code block</code></pre>
+ </main>
+</div>
+<script>
+customElements.define("ds-card", class extends HTMLElement {
+  constructor(){ super(); this.attachShadow({mode:"open"}).innerHTML =
+   '<style>:host{display:block;margin-bottom:16px}.c{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px 20px;color:#111827}.m{color:#6b7280;font-size:13px}</style>'+
+   '<div class="c"><b>Shadow DOM card</b><div class="m">Text styled inside an open shadow root</div></div>'; }
+});
+</script>
+</body></html>

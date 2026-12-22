@@ -1,0 +1,43 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - run: pacman -Syu --noconfirm --needed git diffutils python nodejs shellcheck gitleaks
+      - uses: actions/checkout@v7
+      - name: ShellCheck
+        run: shellcheck *.sh hooks/*
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+      - name: Scan for secrets
+        run: gitleaks dir . --redact
+
+  engine:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --shm-size=1g
+    strategy:
+      matrix:
+        mode: [everywhere, native]
+    env:
+      HOME: /root
+    steps:
+      - run: pacman -Syu --noconfirm --needed git diffutils python nodejs chromium ttf-liberation
+      - uses: actions/checkout@v7
+      - name: Prepare a root-friendly Chromium and the sample themes
+        run: |
+          printf '#!/bin/sh\nexec /usr/bin/chromium --no-sandbox "$@"\n' > /usr/local/bin/chromium
+          chmod +x /usr/local/bin/chromium
+          mkdir -p ~/.config/omarchy/themes
+          cp -r tests/themes/* ~/.config/omarchy/themes/
+      - name: Repaint 35 pages in Chromium
+        run: python test-engine.py --only chromium --mode ${{ matrix.mode }} --dark sample-dark --light sample-light --out /tmp/out

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>tube fixture - search</title>
+<style>
+html{--base:#ffffff;--raised:#f2f2f2;--text:#0f0f0f;--text2:#606060;--chip:rgba(0,0,0,.05);--chip-on:#0f0f0f;--chip-on-text:#fff;--call:#065fd4;--field:#ffffff;--field-border:#d3d3d3;background:var(--base);color:var(--text)}
+@media (prefers-color-scheme: dark){html{--base:#0f0f0f;--raised:#272727;--text:#f1f1f1;--text2:#aaaaaa;--chip:rgba(255,255,255,.1);--chip-on:#f1f1f1;--chip-on-text:#0f0f0f;--call:#3ea6ff;--field:#121212;--field-border:#303030}}
+body{margin:0;font:14px Roboto,Arial,sans-serif;background:var(--base)}
+yt-app,yt-masthead,yt-searchbox,yt-chip,yt-video,yt-meta{display:block}
+yt-masthead{display:flex;align-items:center;gap:16px;padding:8px 16px;height:40px}
+yt-logo{font-weight:bold;font-size:18px;color:var(--text)}
+yt-searchbox{flex:1;display:flex;max-width:640px;margin:auto}
+yt-searchbox input{flex:1;height:36px;padding:0 16px;border:1px solid var(--field-border);border-right:0;border-radius:40px 0 0 40px;background:var(--field);color:var(--text);font-size:16px}
+yt-searchbox button{width:64px;border:1px solid var(--field-border);border-radius:0 40px 40px 0;background:var(--raised);color:var(--text)}
+.signin{display:flex;align-items:center;gap:6px;padding:0 15px;height:34px;border:1px solid var(--field-border);border-radius:18px;background:transparent;color:var(--call);font-weight:500}
+yt-chips{display:flex;gap:12px;padding:12px 24px}
+yt-chip{padding:6px 12px;border-radius:8px;background:var(--chip);color:var(--text);font-weight:500}
+yt-chip[selected]{background:var(--chip-on);color:var(--chip-on-text)}
+yt-results{display:block;padding:0 24px}
+yt-video{display:flex;gap:16px;margin:0 0 16px}
+yt-video img{width:360px;height:202px;border-radius:12px;object-fit:cover}
+#video-title{display:block;font-size:18px;line-height:26px;color:var(--text);text-decoration:none;margin-bottom:4px}
+yt-meta{color:var(--text2);font-size:12px}
+yt-meta span+span::before{content:"•";margin:0 4px}
+.channel{color:var(--text2);text-decoration:none}
+.watch{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:18px;background:var(--raised);color:var(--text);border:0;font-weight:500}
+.badge-live{display:inline-block;background:#cc0000;color:#fff;font-size:12px;padding:1px 4px;border-radius:2px}
+</style></head>
+<body><yt-app>
+<yt-masthead><yt-logo>Tube</yt-logo>
+ <yt-searchbox><input value="lofi hip hop" aria-label="Search"><button>Go</button></yt-searchbox>
+ <button class="signin">Sign in</button></yt-masthead>
+<yt-chips><yt-chip selected>All</yt-chip><yt-chip>Shorts</yt-chip><yt-chip>Videos</yt-chip><yt-chip>Unwatched</yt-chip><yt-chip>Live</yt-chip></yt-chips>
+<yt-results>
+ <yt-video><img src="hero.jpg" alt=""><div><a id="video-title" href="#">lofi hip hop radio - beats to relax/study to</a>
+  <yt-meta><span>41K watching</span><span>Streamed 2 years ago</span></yt-meta>
+  <yt-meta><a class="channel" href="#">Lofi Girl</a> <span class="badge-live">LIVE</span></yt-meta>
+  <button class="watch">Watch</button></div></yt-video>
+ <yt-video><img src="canyon.jpg" alt=""><div><a id="video-title" href="#">Canyon ambience - 3 hours</a>
+  <yt-meta><span>1.2M views</span><span>3 years ago</span></yt-meta>
+  <yt-meta><a class="channel" href="#">Nature Sounds</a></yt-meta></div></yt-video>
+</yt-results>
+</yt-app></body></html>

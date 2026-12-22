@@ -1,0 +1,336 @@
+/* Omarchy page engine — repaint tier.
+ *
+ * Applied only to origins that do not render in the system colour scheme on
+ * their own (the classifier decides once per origin; see engine/classifier.js).
+ *
+ * Painting by tag does not work: a white <td> can keep its white while its
+ * text turns theme-light, and a wiped white card exposes whatever photo sat
+ * behind it. This paints by *role*: engine/painter.js reads each element's authored colours,
+ * decides what it is (raised surface, sunken well, tinted panel, solid
+ * button, photo) and marks it with data-ob-* attributes. This sheet only maps
+ * those roles to palette pairs that sync-theme-palette.py audits against each
+ * other, so any role the painter picks is legible on any backdrop it can land
+ * on.
+ *
+ * Invariant: theme text colour is only ever forced where the matching
+ * surface demonstrably landed. A pass that throws sets data-ob-fail on <html>,
+ * which lifts the canvas and the forced text colour below so the page shows
+ * its own pairing; a surface the site keeps with a stronger rule is either
+ * marked data-ob-native (its text reverts to dark-on-light ink) or, for a
+ * solid, demoted to a tint the authored text reads on.
+ *
+ * Cascade: content-script CSS is author origin in Chromium and user origin in Gecko.
+ * `:not(#_ob):not(#_ob)` lifts every rule to (2,x,0), so it beats a site's own
+ * `!important` up to one id selector (`#main a.nav` style rules); author
+ * inline `!important` still wins, by design, and the painter's read-back
+ * catches it.
+ *
+ * The section between the shadow markers is also adopted into every shadow
+ * root the painter reaches (build-engine.py inlines it into painter.js), so it
+ * must not depend on html/body.
+ */
+
+:root:not(#_ob):not(#_ob) {
+  --ob-repaint-sheet: 1;
+}
+
+@media screen and (forced-colors: none) {
+  /* ── Canvas ─────────────────────────────────────────────────────────── */
+
+  /* --ob-tier is how painter.js knows this sheet is live on the page. */
+  :root[data-ob-tier="repaint"]:not(#_ob):not(#_ob) {
+    --ob-tier: repaint;
+  }
+
+  /* data-ob-raw lifts the canvas for one synchronous read of the page's own
+     colours: "" for the painter (background only, cheap), "all" for the
+     classifier, which also needs the page's declared color-scheme. */
+  :root[data-ob-tier="repaint"]:not([data-ob-raw="all"], [data-ob-fail]):not(#_ob):not(#_ob) {
+    color-scheme: var(--ob-scheme) only !important;
+  }
+
+  :root[data-ob-tier="repaint"]:not([data-ob-raw], [data-ob-fail]):not(#_ob):not(#_ob),
+  :root[data-ob-tier="repaint"]:not([data-ob-raw], [data-ob-fail]) > body:not(#_ob):not(#_ob) {
+    background-color: var(--ob-bg) !important;
+    background-image: none !important;
+    --_ob-s: var(--ob-bg) !important;
+  }
+
+  :root[data-ob-tier="repaint"]:not([data-ob-fail]):not(#_ob):not(#_ob),
+  :root[data-ob-tier="repaint"]:not([data-ob-fail]) > body:not(#_ob):not(#_ob) {
+    color: var(--ob-fg) !important;
+  }
+
+  /* @shadow-begin */
+
+  /* ── Static layer: needs no measurement ─────────────────────────────── */
+
+  :where(:root[data-ob-tier="repaint"]) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"],
+    [type="image"], [type="submit"], [type="button"], [type="reset"], [data-ob-in]),
+    textarea:not([data-ob-in]), select:not([data-ob-in])):not(#_ob):not(#_ob) {
+    background-color: var(--ob-sunken) !important;
+    background-image: none !important;
+    color: var(--ob-fg) !important;
+    -webkit-text-fill-color: currentcolor !important;
+    border-color: var(--ob-border) !important;
+  }
+
+  /* Probed inputs with authored transparent borders or transparent overlay text
+     (e.g. inline title inputs over a sizing label). */
+  :where(:root[data-ob-tier="repaint"]) :where([data-ob-in="nb"]):not(#_ob):not(#_ob) {
+    background-color: var(--ob-sunken) !important;
+    background-image: none !important;
+    color: var(--ob-fg) !important;
+    -webkit-text-fill-color: currentcolor !important;
+    border-color: transparent !important;
+  }
+  :where(:root[data-ob-tier="repaint"]) :where([data-ob-in="0"]):not(#_ob):not(#_ob) {
+    background-color: transparent !important;
+    background-image: none !important;
+    color: var(--ob-fg) !important;
+    -webkit-text-fill-color: currentcolor !important;
+    border-color: transparent !important;
+  }
+  :where(:root[data-ob-tier="repaint"]) :where([data-ob-in="t"]):not(#_ob):not(#_ob) {
+    background-color: transparent !important;
+    background-image: none !important;
+    border-color: transparent !important;
+  }
+
+  :where(:root[data-ob-tier="repaint"]) :where(input, textarea, select):not([data-ob-in="?"]):not(#_ob):not(#_ob):focus {
+    border-color: var(--ob-accent) !important;
+  }
+
+  :where(:root[data-ob-tier="repaint"]) :where(option, optgroup):not(#_ob):not(#_ob) {
+    background-color: var(--ob-overlay) !important;
+    color: var(--ob-fg) !important;
+  }
+
+  :where(:root[data-ob-tier="repaint"]) ::placeholder {
+    /* Muted, not subtle: placeholders are read as text, and only muted is
+       floored at 4.5:1. */
+    color: var(--ob-fg-muted) !important;
+    /* No opacity here: a site may hide its placeholder behind a floating
+       label (GitHub's signup field). Gecko 160 dims through colour alpha,
+       which the colour above replaces. */
+  }
+
+  :where(:root[data-ob-tier="repaint"]) ::marker {
+    color: var(--ob-fg-muted) !important;
+  }
+
+  :where(:root[data-ob-tier="repaint"]) :where(hr):not(#_ob):not(#_ob) {
+    border-color: var(--ob-border) !important;
+    background-color: var(--ob-border) !important;
+    color: var(--ob-border) !important;
+  }
+
+  :where(:root[data-ob-tier="repaint"]) :where(mark):not(#_ob):not(#_ob) {
+    background-color: var(--ob-accent-tint-strong) !important;
+    color: var(--ob-fg) !important;
+  }
+
+  /* ── Background roles (data-ob-bg) ──────────────────────────────────── */
+
+  [data-ob-bg="0"]:not(#_ob):not(#_ob) { background-color: transparent !important; }
+  [data-ob-bg="c"]:not(#_ob):not(#_ob) { background-color: var(--ob-bg) !important; --_ob-s: var(--ob-bg) !important; }
+  [data-ob-bg="1"]:not(#_ob):not(#_ob) { background-color: var(--ob-surface-1) !important; --_ob-s: var(--ob-surface-1) !important; }
+  [data-ob-bg="2"]:not(#_ob):not(#_ob) { background-color: var(--ob-surface-2) !important; --_ob-s: var(--ob-surface-2) !important; }
+  [data-ob-bg="3"]:not(#_ob):not(#_ob) { background-color: var(--ob-surface-3) !important; --_ob-s: var(--ob-surface-3) !important; }
+  [data-ob-bg="k"]:not(#_ob):not(#_ob) { background-color: var(--ob-sunken) !important; --_ob-s: var(--ob-sunken) !important; }
+
+  [data-ob-bg="t-accent"]:not(#_ob):not(#_ob)  { background-color: var(--ob-tint-accent) !important; --_ob-s: var(--ob-tint-accent) !important; }
+  [data-ob-bg="t-red"]:not(#_ob):not(#_ob)     { background-color: var(--ob-tint-red) !important; --_ob-s: var(--ob-tint-red) !important; }
+  [data-ob-bg="t-orange"]:not(#_ob):not(#_ob)  { background-color: var(--ob-tint-orange) !important; --_ob-s: var(--ob-tint-orange) !important; }
+  [data-ob-bg="t-yellow"]:not(#_ob):not(#_ob)  { background-color: var(--ob-tint-yellow) !important; --_ob-s: var(--ob-tint-yellow) !important; }
+  [data-ob-bg="t-green"]:not(#_ob):not(#_ob)   { background-color: var(--ob-tint-green) !important; --_ob-s: var(--ob-tint-green) !important; }
+  [data-ob-bg="t-cyan"]:not(#_ob):not(#_ob)    { background-color: var(--ob-tint-cyan) !important; --_ob-s: var(--ob-tint-cyan) !important; }
+  [data-ob-bg="t-blue"]:not(#_ob):not(#_ob)    { background-color: var(--ob-tint-blue) !important; --_ob-s: var(--ob-tint-blue) !important; }
+  [data-ob-bg="t-magenta"]:not(#_ob):not(#_ob) { background-color: var(--ob-tint-magenta) !important; --_ob-s: var(--ob-tint-magenta) !important; }
+
+  /* Solids carry their text colour with them so inherited text is right
+     without a second attribute. */
+  [data-ob-bg="s-accent"]:not(#_ob):not(#_ob)  { background-color: var(--ob-accent) !important;  color: var(--ob-on-accent) !important;  border-color: var(--ob-accent) !important; --_ob-s: var(--ob-accent) !important; }
+  [data-ob-bg="s-red"]:not(#_ob):not(#_ob)     { background-color: var(--ob-red) !important;     color: var(--ob-on-red) !important;     border-color: var(--ob-red) !important; --_ob-s: var(--ob-red) !important; }
+  [data-ob-bg="s-orange"]:not(#_ob):not(#_ob)  { background-color: var(--ob-orange) !important;  color: var(--ob-on-orange) !important;  border-color: var(--ob-orange) !important; --_ob-s: var(--ob-orange) !important; }
+  [data-ob-bg="s-yellow"]:not(#_ob):not(#_ob)  { background-color: var(--ob-yellow) !important;  color: var(--ob-on-yellow) !important;  border-color: var(--ob-yellow) !important; --_ob-s: var(--ob-yellow) !important; }
+  [data-ob-bg="s-green"]:not(#_ob):not(#_ob)   { background-color: var(--ob-green) !important;   color: var(--ob-on-green) !important;   border-color: var(--ob-green) !important; --_ob-s: var(--ob-green) !important; }
+  [data-ob-bg="s-cyan"]:not(#_ob):not(#_ob)    { background-color: var(--ob-cyan) !important;    color: var(--ob-on-cyan) !important;    border-color: var(--ob-cyan) !important; --_ob-s: var(--ob-cyan) !important; }
+  [data-ob-bg="s-blue"]:not(#_ob):not(#_ob)    { background-color: var(--ob-blue) !important;    color: var(--ob-on-blue) !important;    border-color: var(--ob-blue) !important; --_ob-s: var(--ob-blue) !important; }
+  [data-ob-bg="s-magenta"]:not(#_ob):not(#_ob) { background-color: var(--ob-magenta) !important; color: var(--ob-on-magenta) !important; border-color: var(--ob-magenta) !important; --_ob-s: var(--ob-magenta) !important; }
+
+  /* A photograph with text on it: the picture stays, dimmed by a canvas-coloured
+     veil whose alpha is solved per theme for fg over a pure black or pure
+     white pixel. */
+  [data-ob-bg="v"]:not(#_ob):not(#_ob) {
+    box-shadow: inset 0 0 0 100vmax var(--ob-veil) !important;
+    color: var(--ob-fg) !important;
+    --_ob-s: var(--ob-bg) !important;
+  }
+
+  /* A surface the site keeps light (a rich-text editor, an author inline
+     !important): its subtree keeps the site's colours, and inherited text
+     takes the canvas colour, which is dark-on-light in a dark theme. */
+  [data-ob-native]:not(#_ob):not(#_ob) {
+    color: var(--ob-bg) !important;
+    --_ob-s: var(--ob-bg) !important;
+  }
+
+  /* Gradients and tiled patterns are replaced by the flat role colour. */
+  [data-ob-gi]:not(#_ob):not(#_ob) { background-image: none !important; }
+
+  /* Edge-fade overlays: fade smoothly into the inherited repainted surface. */
+  [data-ob-fade="fr"]:not(#_ob):not(#_ob) { background-image: linear-gradient(to right, transparent, var(--_ob-s, var(--ob-bg))) !important; background-color: transparent !important; }
+  [data-ob-fade="fl"]:not(#_ob):not(#_ob) { background-image: linear-gradient(to left, transparent, var(--_ob-s, var(--ob-bg))) !important; background-color: transparent !important; }
+  [data-ob-fade="fb"]:not(#_ob):not(#_ob) { background-image: linear-gradient(to bottom, transparent, var(--_ob-s, var(--ob-bg))) !important; background-color: transparent !important; }
+  [data-ob-fade="ft"]:not(#_ob):not(#_ob) { background-image: linear-gradient(to top, transparent, var(--_ob-s, var(--ob-bg))) !important; background-color: transparent !important; }
+  [data-ob-fade="0"]:not(#_ob):not(#_ob)  { background-image: none !important; background-color: transparent !important; }
+
+  /* Pseudo-element fade gradients, opaque wrong-polarity backdrops, mask icons,
+     image icons, and icon-font/text glyphs. */
+  [data-ob-pb="fr"]:not(#_ob):not(#_ob)::before { background-image: linear-gradient(to right, transparent, var(--_ob-s, var(--ob-bg))) !important; }
+  [data-ob-pb="fl"]:not(#_ob):not(#_ob)::before { background-image: linear-gradient(to left, transparent, var(--_ob-s, var(--ob-bg))) !important; }
+  [data-ob-pb="fb"]:not(#_ob):not(#_ob)::before { background-image: linear-gradient(to bottom, transparent, var(--_ob-s, var(--ob-bg))) !important; }
+  [data-ob-pb="ft"]:not(#_ob):not(#_ob)::before { background-image: linear-gradient(to top, transparent, var(--_ob-s, var(--ob-bg))) !important; }
+  [data-ob-pb="0"]:not(#_ob):not(#_ob)::before  { background-image: none !important; }
+  [data-ob-pb="s"]:not(#_ob):not(#_ob)::before  { background-color: var(--_ob-s, var(--ob-bg)) !important; background-image: none !important; }
+  [data-ob-pb="f"]:not(#_ob):not(#_ob)::before  { color: var(--ob-fg) !important; }
+  [data-ob-pb="mf"]:not(#_ob):not(#_ob)::before { background-color: var(--ob-fg) !important; }
+  [data-ob-pb="mo"]:not(#_ob):not(#_ob)::before { background-color: currentcolor !important; }
+  [data-ob-pb="i"]:not(#_ob):not(#_ob)::before  { filter: invert(1) hue-rotate(180deg) !important; }
+
+  [data-ob-pa="fr"]:not(#_ob):not(#_ob)::after { background-image: linear-gradient(to right, transparent, var(--_ob-s, var(--ob-bg))) !important; }
+  [data-ob-pa="fl"]:not(#_ob):not(#_ob)::after { background-image: linear-gradient(to left, transparent, var(--_ob-s, var(--ob-bg))) !important; }
+  [data-ob-pa="fb"]:not(#_ob):not(#_ob)::after { background-image: linear-gradient(to bottom, transparent, var(--_ob-s, var(--ob-bg))) !important; }
+  [data-ob-pa="ft"]:not(#_ob):not(#_ob)::after { background-image: linear-gradient(to top, transparent, var(--_ob-s, var(--ob-bg))) !important; }
+  [data-ob-pa="0"]:not(#_ob):not(#_ob)::after  { background-image: none !important; }
+  [data-ob-pa="s"]:not(#_ob):not(#_ob)::after  { background-color: var(--_ob-s, var(--ob-bg)) !important; background-image: none !important; }
+  [data-ob-pa="f"]:not(#_ob):not(#_ob)::after  { color: var(--ob-fg) !important; }
+  [data-ob-pa="mf"]:not(#_ob):not(#_ob)::after { background-color: var(--ob-fg) !important; }
+  [data-ob-pa="mo"]:not(#_ob):not(#_ob)::after { background-color: currentcolor !important; }
+  [data-ob-pa="i"]:not(#_ob):not(#_ob)::after  { filter: invert(1) hue-rotate(180deg) !important; }
+
+  /* ── Text roles (data-ob-fg) ─────────────────────────────────────────── */
+
+  [data-ob-fg="f"]:not(#_ob):not(#_ob) { color: var(--ob-fg) !important; }
+  [data-ob-fg="m"]:not(#_ob):not(#_ob) { color: var(--ob-fg-muted) !important; }
+  [data-ob-fg="l"]:not(#_ob):not(#_ob) { color: var(--ob-link) !important; text-decoration-color: color-mix(in oklab, var(--ob-link) 45%, transparent) !important; }
+  [data-ob-fg="l"]:visited:not(#_ob):not(#_ob) { color: var(--ob-link-visited) !important; }
+
+  [data-ob-fg="i-accent"]:not(#_ob):not(#_ob)  { color: var(--ob-ink-accent) !important; }
+  [data-ob-fg="i-red"]:not(#_ob):not(#_ob)     { color: var(--ob-ink-red) !important; }
+  [data-ob-fg="i-orange"]:not(#_ob):not(#_ob)  { color: var(--ob-ink-orange) !important; }
+  [data-ob-fg="i-yellow"]:not(#_ob):not(#_ob)  { color: var(--ob-ink-yellow) !important; }
+  [data-ob-fg="i-green"]:not(#_ob):not(#_ob)   { color: var(--ob-ink-green) !important; }
+  [data-ob-fg="i-cyan"]:not(#_ob):not(#_ob)    { color: var(--ob-ink-cyan) !important; }
+  [data-ob-fg="i-blue"]:not(#_ob):not(#_ob)    { color: var(--ob-ink-blue) !important; }
+  [data-ob-fg="i-magenta"]:not(#_ob):not(#_ob) { color: var(--ob-ink-magenta) !important; }
+
+  [data-ob-fg="o-accent"]:not(#_ob):not(#_ob)  { color: var(--ob-on-accent) !important; }
+  [data-ob-fg="o-red"]:not(#_ob):not(#_ob)     { color: var(--ob-on-red) !important; }
+  [data-ob-fg="o-orange"]:not(#_ob):not(#_ob)  { color: var(--ob-on-orange) !important; }
+  [data-ob-fg="o-yellow"]:not(#_ob):not(#_ob)  { color: var(--ob-on-yellow) !important; }
+  [data-ob-fg="o-green"]:not(#_ob):not(#_ob)   { color: var(--ob-on-green) !important; }
+  [data-ob-fg="o-cyan"]:not(#_ob):not(#_ob)    { color: var(--ob-on-cyan) !important; }
+  [data-ob-fg="o-blue"]:not(#_ob):not(#_ob)    { color: var(--ob-on-blue) !important; }
+  [data-ob-fg="o-magenta"]:not(#_ob):not(#_ob) { color: var(--ob-on-magenta) !important; }
+
+  /* Text laid over a picture it does not own (a sibling photo layer, an
+     absolutely placed caption): a veil chip under the glyphs only. */
+  [data-ob-fg="x"]:not(#_ob):not(#_ob) {
+    color: var(--ob-fg) !important;
+    background-color: var(--ob-veil) !important;
+    box-shadow: 0 0 0 0.25em var(--ob-veil) !important;
+    border-radius: 0.25em !important;
+    -webkit-box-decoration-break: clone !important;
+    box-decoration-break: clone !important;
+  }
+
+  /* -webkit-text-fill-color overrides color, so a role on text that sets it
+     would change nothing visible. */
+  [data-ob-tf]:not(#_ob):not(#_ob) {
+    -webkit-text-fill-color: currentcolor !important;
+  }
+
+  [data-ob-opaque]:not(#_ob):not(#_ob) { opacity: 1 !important; }
+  [data-ob-blend]:not(#_ob):not(#_ob) { mix-blend-mode: normal !important; }
+
+  /* SVG text paints fill independently of the HTML color property. */
+  :is(text, tspan)[data-ob-fg]:not(#_ob):not(#_ob) {
+    fill: currentcolor !important;
+  }
+
+  /* ── Icons (SVG shapes, CSS url() masks, leaf sprites/icons) ─────────── */
+
+  [data-ob-sf="f"]:not(#_ob):not(#_ob) { fill: var(--ob-fg) !important; }
+  [data-ob-sf="m"]:not(#_ob):not(#_ob) { fill: var(--ob-fg-muted) !important; }
+  [data-ob-sf="o"]:not(#_ob):not(#_ob) { fill: currentcolor !important; }
+
+  [data-ob-ss="f"]:not(#_ob):not(#_ob) { stroke: var(--ob-fg) !important; }
+  [data-ob-ss="m"]:not(#_ob):not(#_ob) { stroke: var(--ob-fg-muted) !important; }
+  [data-ob-ss="o"]:not(#_ob):not(#_ob) { stroke: currentcolor !important; }
+
+  [data-ob-mk="f"]:not(#_ob):not(#_ob)         { background-color: var(--ob-fg) !important; }
+  [data-ob-mk="m"]:not(#_ob):not(#_ob)         { background-color: var(--ob-fg-muted) !important; }
+  [data-ob-mk="o"]:not(#_ob):not(#_ob)         { background-color: currentcolor !important; }
+  [data-ob-mk="i-accent"]:not(#_ob):not(#_ob)  { background-color: var(--ob-ink-accent) !important; }
+  [data-ob-mk="i-red"]:not(#_ob):not(#_ob)     { background-color: var(--ob-ink-red) !important; }
+  [data-ob-mk="i-orange"]:not(#_ob):not(#_ob)  { background-color: var(--ob-ink-orange) !important; }
+  [data-ob-mk="i-yellow"]:not(#_ob):not(#_ob)  { background-color: var(--ob-ink-yellow) !important; }
+  [data-ob-mk="i-green"]:not(#_ob):not(#_ob)   { background-color: var(--ob-ink-green) !important; }
+  [data-ob-mk="i-cyan"]:not(#_ob):not(#_ob)    { background-color: var(--ob-ink-cyan) !important; }
+  [data-ob-mk="i-blue"]:not(#_ob):not(#_ob)    { background-color: var(--ob-ink-blue) !important; }
+  [data-ob-mk="i-magenta"]:not(#_ob):not(#_ob) { background-color: var(--ob-ink-magenta) !important; }
+
+  [data-ob-ic="1"]:not(#_ob):not(#_ob) { filter: invert(1) hue-rotate(180deg) !important; }
+
+  /* ── Borders (data-ob-bd and per-side overrides) ─────────────────────── */
+
+  [data-ob-bd="n"]:not(#_ob):not(#_ob) { border-color: var(--ob-border) !important; }
+  [data-ob-bd="a"]:not(#_ob):not(#_ob) { border-color: var(--ob-accent) !important; }
+
+  [data-ob-bdt="n"]:not(#_ob):not(#_ob) { border-top-color: var(--ob-border) !important; }
+  [data-ob-bdt="a"]:not(#_ob):not(#_ob) { border-top-color: var(--ob-accent) !important; }
+  [data-ob-bdt="t"]:not(#_ob):not(#_ob) { border-top-color: var(--ob-fg-muted) !important; }
+  [data-ob-bdt="o"]:not(#_ob):not(#_ob) { border-top-color: currentcolor !important; }
+
+  [data-ob-bdr="n"]:not(#_ob):not(#_ob) { border-right-color: var(--ob-border) !important; }
+  [data-ob-bdr="a"]:not(#_ob):not(#_ob) { border-right-color: var(--ob-accent) !important; }
+  [data-ob-bdr="t"]:not(#_ob):not(#_ob) { border-right-color: var(--ob-fg-muted) !important; }
+  [data-ob-bdr="o"]:not(#_ob):not(#_ob) { border-right-color: currentcolor !important; }
+
+  [data-ob-bdb="n"]:not(#_ob):not(#_ob) { border-bottom-color: var(--ob-border) !important; }
+  [data-ob-bdb="a"]:not(#_ob):not(#_ob) { border-bottom-color: var(--ob-accent) !important; }
+  [data-ob-bdb="t"]:not(#_ob):not(#_ob) { border-bottom-color: var(--ob-fg-muted) !important; }
+  [data-ob-bdb="o"]:not(#_ob):not(#_ob) { border-bottom-color: currentcolor !important; }
+
+  [data-ob-bdl="n"]:not(#_ob):not(#_ob) { border-left-color: var(--ob-border) !important; }
+  [data-ob-bdl="a"]:not(#_ob):not(#_ob) { border-left-color: var(--ob-accent) !important; }
+  [data-ob-bdl="t"]:not(#_ob):not(#_ob) { border-left-color: var(--ob-fg-muted) !important; }
+  [data-ob-bdl="o"]:not(#_ob):not(#_ob) { border-left-color: currentcolor !important; }
+
+  /* ── Hover ───────────────────────────────────────────────────────────── */
+
+  /* A site's own hover colour is masked by the role; this restores a response
+     in theme terms. Box-shadow rather than background so it layers over any
+     role colour without knowing which. */
+  :is(a, button, summary, label, [role="button"], [role="tab"], [role="option"],
+    [role="menuitem"], [role="link"])[data-ob-bg]:not([data-ob-bg="v"], [data-ob-bg="0"]):hover:not(#_ob):not(#_ob) {
+    box-shadow: inset 0 0 0 100vmax var(--ob-hover) !important;
+  }
+
+  /* Elements with no role whose own :hover paints a background (table rows,
+     menu items); flagged lazily by the painter's mouseover handler. */
+  [data-ob-hbg]:hover:not(#_ob):not(#_ob) {
+    background-color: var(--ob-hover) !important;
+    background-image: none !important;
+  }
+
+  /* Freshly painted elements must not animate from the site's colours to
+     ours; the painter holds this for one frame after each write batch. */
+  [data-ob-nt]:not(#_ob):not(#_ob) {
+    transition: none !important;
+  }
+
+  /* @shadow-end */
+}

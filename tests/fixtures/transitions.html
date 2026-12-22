@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><style>
+body { background:white;color:#191919;font:18px sans-serif }
+button {background:#0968f6;color:white;border:0;padding:18px;transition:background-color .4s,color .4s}
+a {color:#0968f6;transition:color .4s} .label {color:inherit}
+</style><button id="changing"><span class="label">Search action</span></button>
+<p><a href="#"><span class="label">Offer action</span></a></p>
+<script>
+for (const delay of [250,500,750,1000]) setTimeout(()=>{for(const e of document.querySelectorAll('button,a'))e.classList.toggle('state')},delay);
+</script>

@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Repaint glyph regressions</title><style>
+body{background:#fff;color:#111;font:18px Arial;padding:24px}
+p{margin:24px 0}.clip{background:linear-gradient(#111,#222);background-clip:text;-webkit-text-fill-color:transparent}
+input{background:white;color:#111}
+#control-fill{-webkit-text-fill-color:#111}
+#placeholder-hidden::placeholder{opacity:0}
+#placeholder-visible::placeholder{opacity:.95}
+svg text{fill:#111}
+</style></head><body><p id="clipped-gradient" class="clip">Gradient glyphs must survive a canvas change</p>
+<p><input id="control-fill" value="Control text must follow its recoloured surface"></p>
+<svg width="700" height="60"><text id="svg-fill" x="0" y="30">SVG text must follow its recoloured surface</text></svg>
+<div id="group-opacity" style="opacity:.3"><span>Group opacity must not erase glyph contrast</span></div><p id="multiply-text" style="mix-blend-mode:multiply">Multiply must not erase glyph contrast</p><svg id="svg-drawing" width="700" height="60"><rect width="700" height="60" fill="#fff"/><text x="8" y="30" fill="#111">A diagram label keeps its fill on its own shape</text></svg>
+<div id="fading" style="opacity:.4;transition:opacity 1s;border:0"><span>A fade in motion keeps its opacity</span></div>
+<button id="disabled-dim" disabled style="opacity:.4">Disabled stays dim</button>
+<p id="blend-hidden" style="opacity:0;mix-blend-mode:multiply">Blended and hidden stays hidden</p>
+<button id="blend-disabled" disabled style="opacity:.4;mix-blend-mode:multiply">Blended and disabled stays dim</button>
+<div id="blend-fade" style="opacity:.4;transition:opacity 1s;mix-blend-mode:multiply"><span>Blended fade keeps its opacity</span></div>
+<p><input id="placeholder-hidden" placeholder="Hidden behind the label" aria-label="Hidden placeholder">
+<input id="placeholder-visible" placeholder="Search the page" aria-label="Visible placeholder"></p>
+</body></html>

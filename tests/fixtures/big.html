@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>large DOM fixture</title>
+<style>body{margin:0;background:#fff;color:#222;font:14px/1.4 system-ui,sans-serif}
+.card{background:#f6f7f9;border:1px solid #dde;margin:6px;padding:8px;border-radius:6px}
+.card .t{color:#1a0dab}.card .m{color:#70757a}.card .b{background:#1a73e8;color:#fff;padding:2px 8px;border-radius:4px}
+td{background:#fff;border-bottom:1px solid #eee;padding:4px}tr:nth-child(2n) td{background:#fafafa}
+.chip{background:#e8f0fe;color:#174ea6;padding:1px 6px;border-radius:9px}</style></head>
+<body><div id="cards"></div><table id="tbl"></table>
+<script>
+const N = +new URLSearchParams(location.search).get("n") || 1500;
+const card = (i) => `<div class="card"><div><a class="t" href="#${i}">Result title number ${i}</a></div><div class="m">example.com › path › ${i} · <span class="chip">tag</span></div><p>Snippet text for result ${i}, two lines of ordinary prose that wrap at narrow widths.</p><span class="b">Action</span></div>`;
+document.getElementById("cards").innerHTML = Array.from({length: N}, (_, i) => card(i)).join("");
+document.getElementById("tbl").innerHTML = Array.from({length: N}, (_, i) => `<tr><td>Row ${i}</td><td><span class="chip">s${i%7}</span></td><td style="color:#555">owner ${i}</td></tr>`).join("");
+const tasks = [];
+try { new PerformanceObserver((l) => tasks.push(...l.getEntries().map((e) => e.duration))).observe({ type: "longtask" }); } catch {}
+addEventListener("load", () => setTimeout(() => {
+  const before = tasks.length;
+  const t0 = performance.now();
+  const box = document.createElement("div");
+  box.innerHTML = Array.from({length: 400}, (_, i) => card("n" + i)).join("");
+  document.body.prepend(box);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const frame = performance.now() - t0;
+    setTimeout(() => {
+      const after = tasks.slice(before);
+      document.body.dataset.r = `insert-to-paint ${frame.toFixed(1)}ms; longtasks after insert ${after.length}, max ${Math.max(0, ...after).toFixed(0)}ms; load longtasks ${tasks.slice(0, before).map((d) => d.toFixed(0)).join("/")}; elements ${document.getElementsByTagName("*").length}`;
+    }, 1500);
+  }));
+}, 1200));
+</script></body></html>

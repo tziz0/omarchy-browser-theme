@@ -1,0 +1,4 @@
+{
+  "_comment": "Pin a host to off, media, harmonize or repaint. Everywhere mode repaints unless an off, media or user harmonize pin applies. Native mode honours pins and classifies hosts without a pin. Use auto to unpin a host and reset learning. Re-run apply-browser-theme.sh after editing.",
+  "_example.com": "repaint"
+}

@@ -1,0 +1,59 @@
+/* Omarchy page engine — harmonize tier.
+ *
+ * Loaded on every themeable page. It never repaints site surfaces; it only
+ * aligns the parts of a page that are *ours* to align: selection, carets,
+ * scrollbars, focus rings, link hues and form accents. On a site that already
+ * renders in the system colour scheme this is the whole job, and it costs one
+ * shallow pass with no layout-affecting properties.
+ *
+ * Selector budget: tag- and pseudo-bucketed only. No [class*=], no :has(),
+ * no universal selector, no descendant chains deeper than two.
+ */
+
+@media screen and (forced-colors: none) {
+  :root {
+    accent-color: var(--ob-accent) !important;
+    caret-color: var(--ob-accent) !important;
+    scrollbar-color: var(--ob-border-strong) transparent !important;
+    scrollbar-width: thin !important;
+  }
+
+  /* Paints the gap before the document's own background arrives, and backs any
+     page that never sets one. Delivered as a flat gradient rather than
+     background-color on purpose: the classifier reads the *computed*
+     background-color of html/body to decide whether a site already renders in
+     the system scheme, and a background-color here would mask that signal with
+     our own answer. Not !important — a site that declares its own canvas wins. */
+  html {
+    background-image: linear-gradient(var(--ob-bg), var(--ob-bg));
+  }
+
+  ::selection {
+    background-color: var(--ob-selection-bg) !important;
+    color: var(--ob-selection-fg) !important;
+  }
+
+  ::target-text {
+    background-color: var(--ob-accent-tint-strong) !important;
+    color: var(--ob-fg) !important;
+  }
+
+  ::spelling-error,
+  ::grammar-error {
+    text-decoration-color: var(--ob-danger) !important;
+  }
+
+  :where(input, textarea, select, button, progress, meter, [type="range"]) {
+    accent-color: var(--ob-accent) !important;
+  }
+
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ob-accent) !important;
+    outline-offset: 2px !important;
+  }
+
+  /* dialog only: a fullscreen video's letterbox keeps its black backdrop. */
+  dialog:not(:fullscreen)::backdrop {
+    background-color: var(--ob-scrim) !important;
+  }
+}

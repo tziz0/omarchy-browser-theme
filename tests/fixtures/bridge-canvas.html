@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Matching token bridge and Codex placeholder</title>
+<style>
+:root { --background-color-base: #fff; --color-placeholder: #72777d; }
+body { background: #fff; color: #202122; }
+@media (prefers-color-scheme: dark) {
+  :root { --background-color-base: #101418; }
+  body { background: #101418; color: #eaecf0; }
+}
+.cdx-text-input__input { background-color: var(--background-color-base, #fff); }
+.cdx-text-input__input::placeholder { color: var(--color-placeholder, #72777d); opacity: 1; }
+#codex-old { --color-placeholder: #72777d; }
+#codex-native { --color-placeholder: #72777d; --background-color-base: #fff; }
+</style>
+<script>
+window.bridgeAtStart = getComputedStyle(document.documentElement).getPropertyValue("--ob-bridge-early").trim();
+window.rawMutations = 0;
+new MutationObserver((records) => { window.rawMutations += records.length; }).observe(document.documentElement,
+  { attributes: true, attributeFilter: ["data-ob-raw"] });
+</script>
+<h1>Search</h1>
+<input id="codex-mapped" class="cdx-text-input__input" placeholder="Search Wikipedia" aria-label="Mapped">
+<input id="codex-old" class="cdx-text-input__input" placeholder="Search Wikipedia" aria-label="old">
+<input id="codex-native" class="cdx-text-input__input" placeholder="Search Wikipedia" aria-label="Native">
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Late repaint styles</title>
+<style>
+  :root { color-scheme: light only }
+  body { background: #fff; color: #191919; font: 18px sans-serif }
+  .case { position: relative; margin: 12px; max-width: 36rem }
+  .panel { min-height: 72px; padding: 12px }
+  .overlay { position: absolute; bottom: 12px; left: 12px }
+  #foreground-panel { color: #444 }
+  @media (max-width: 800px) {
+    #resize-panel { background: #fff; color: #191919 }
+  }
+</style>
+<div class="case">
+  <div class="panel" id="insert-panel">Late stylesheet panel</div>
+  <span class="overlay">Inherited text over the late stylesheet panel</span>
+</div>
+<div class="case">
+  <div class="panel" id="class-panel">Body class panel</div>
+  <span class="overlay">Inherited text over the body class panel</span>
+</div>
+<div class="case">
+  <div class="panel" id="resize-panel">Responsive panel</div>
+  <span class="overlay">Inherited text over the responsive panel</span>
+</div>
+<div class="case">
+  <div class="panel" id="foreground-panel">Foreground role before a late background</div>
+</div>
+<script>
+  const addStyle = (css) => {
+    const style = document.createElement("style");
+    style.textContent = css;
+    document.head.append(style);
+  };
+  window.addEventListener("load", () => {
+    const panel = document.getElementById("foreground-panel");
+    let foregroundOnly = false;
+    setTimeout(() => {
+      foregroundOnly = panel.hasAttribute("data-ob-fg") && !panel.hasAttribute("data-ob-bg");
+      addStyle("#insert-panel { background: #fff; color: #191919 } #foreground-panel { background: #fefefe }");
+    }, 250);
+    setTimeout(() => addStyle("body.late-styles #class-panel { background: #fff; color: #191919 }"), 450);
+    setTimeout(() => document.body.classList.toggle("late-styles"), 850);
+    setTimeout(() => {
+      document.body.dataset.r = [foregroundOnly, panel.hasAttribute("data-ob-bg")].join("|");
+    }, 1150);
+  }, { once: true });
+</script>

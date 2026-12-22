@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Video, fades, and scrolled sticky bar regressions</title>
+<style>
+  body { margin: 0; background: #faf9f5; color: #141413; font: 15px/1.45 sans-serif; padding: 16px; }
+  .player { position: relative; width: 480px; height: 270px; background: #000; margin-bottom: 16px; }
+  .player::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px;
+    background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.72)); pointer-events: none; }
+  .player video { width: 100%; height: 100%; display: block; background: #102030; }
+  .vid-pre-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.2); z-index: 1; }
+  .vid-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.25); z-index: 2; }
+  .vid-controls { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; padding: 16px; z-index: 3;
+    box-sizing: border-box; background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.78)); color: #fff; }
+  .photo-wrap { position: relative; width: 320px; height: 180px; margin-bottom: 16px; }
+  .photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-empty-tint { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.2); }
+  .thumb-card { position: relative; width: 200px; height: 150px; margin-bottom: 16px; }
+  .thumb-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 60px;
+    background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.7)); }
+  .pan-row { position: relative; width: 260px; overflow: hidden; white-space: nowrap; margin-bottom: 12px; }
+  .pan-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 40px;
+    background: linear-gradient(to left, rgba(0, 0, 0, 0), rgb(250, 249, 245)); }
+  .pan-row::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 40px;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0), rgb(250, 249, 245)); }
+  .real-wrap { position: relative; width: 260px; overflow: hidden; white-space: nowrap; margin-bottom: 12px; }
+  .real-fade { position: absolute; right: 0; top: 0; bottom: 0; width: 40px;
+    background: linear-gradient(to right, transparent, #faf9f5); }
+  .webkit-fade { position: absolute; right: 0; top: 0; bottom: 0; width: 40px;
+    background: -webkit-linear-gradient(left, transparent, #faf9f5); }
+  .logo-bar { position: relative; display: flex; align-items: center; gap: 8px; width: 320px; padding: 8px;
+    overflow: hidden; white-space: nowrap; margin-bottom: 12px; }
+  .logo-bar img { width: 20px; height: 20px; flex: none; }
+  .logo-bar::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 36px;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0), rgb(250, 249, 245)); }
+  .ripple-btn { position: relative; padding: 8px 14px; background: #faf9f5; color: #141413; border: 1px solid #d0d0d0; }
+  .ripple-btn::before { content: ""; position: absolute; inset: 0; background: #000; opacity: 0.08; }
+  .sw { display: inline-block; width: 36px; height: 20px; border-radius: 10px; background: #4f46e5; position: relative; }
+  .sw::after { content: ""; position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .inbox-shell { width: 420px; border: 1px solid #ddd; border-radius: 12px; overflow: hidden; background: #fff; margin-top: 12px; }
+  .gmail-bar { padding: 10px 14px; background: transparent; color: #5f6368; transition: background-color 0.2s linear; }
+  .gmail-bar.scrolled { background: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.12); }
+  .inbox-list { height: 120px; overflow-y: auto; }
+  .inbox-item { padding: 12px 14px; border-top: 1px solid #eee; color: #202124; }
+</style></head><body>
+<div id="player" class="player">
+  <div id="vid-pre" class="vid-pre-scrim"></div>
+  <video id="vid" width="480" height="270"></video>
+  <div id="vid-scrim" class="vid-scrim"></div>
+  <div id="vid-controls" class="vid-controls"><span id="vid-time">00:01 / 1:26:56</span></div>
+</div>
+<div class="photo-wrap">
+  <img src="hero.jpg" alt="">
+  <div id="photo-empty" class="photo-empty-tint"></div>
+</div>
+<div class="thumb-card">
+  <img src="hero.jpg" alt="">
+  <div id="thumb-fade" class="thumb-fade"></div>
+</div>
+<div class="pan-row" id="pan">Joint statement on transition to post-quantum cryptography and more text</div>
+<div class="real-wrap">Another long overflowing line of article text<div id="real-fade" class="real-fade"></div></div>
+<div class="real-wrap">WebKit prefixed horizontal fade line of text<div id="webkit-fade" class="webkit-fade"></div></div>
+<div id="logo-bar" class="logo-bar"><img src="thumb.jpg" alt=""><span>Header with small logo and edge fade overflow text</span></div>
+<p><button id="ripple" class="ripple-btn">Action</button> <span id="sw" class="sw" role="switch" aria-checked="true"></span></p>
+<div class="inbox-shell">
+  <div id="gmail-bar" class="gmail-bar">1–50 of 97</div>
+  <div id="inbox-list" class="inbox-list">
+    <div class="inbox-item">Row 1 — OpenRouter Team</div>
+    <div class="inbox-item">Row 2 — ChatGPT updates</div>
+    <div class="inbox-item">Row 3 — Weekly digest</div>
+    <div class="inbox-item">Row 4 — Build report</div>
+    <div class="inbox-item">Row 5 — Security notice</div>
+    <div class="inbox-item">Row 6 — Release notes</div>
+  </div>
+</div>
+<script>
+  const list = document.getElementById("inbox-list");
+  const bar = document.getElementById("gmail-bar");
+  list.addEventListener("scroll", () => {
+    bar.classList.toggle("scrolled", list.scrollTop > 0);
+  });
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      list.scrollTop = 60;
+      list.dispatchEvent(new Event("scroll"));
+      setTimeout(() => {
+        const player = document.getElementById("player");
+        const pre = document.getElementById("vid-pre");
+        const scrim = document.getElementById("vid-scrim");
+        const ctrl = document.getElementById("vid-controls");
+        const pe = document.getElementById("photo-empty");
+        const tf = document.getElementById("thumb-fade");
+        const pan = document.getElementById("pan");
+        const rf = document.getElementById("real-fade");
+        const wf = document.getElementById("webkit-fade");
+        const lb = document.getElementById("logo-bar");
+        const rip = document.getElementById("ripple");
+        const sw = document.getElementById("sw");
+        const barCs = getComputedStyle(bar);
+        const rootBg = getComputedStyle(document.documentElement).getPropertyValue("--ob-bg").trim();
+        const scheme = getComputedStyle(document.documentElement).getPropertyValue("--ob-scheme").trim();
+        const barNotWhiteInDark = scheme === "light" ? true : barCs.backgroundColor !== "rgb(255, 255, 255)";
+        const checks = {
+          preScrimUnpainted: !pre.hasAttribute("data-ob-bg"),
+          postScrimUnpainted: !scrim.hasAttribute("data-ob-bg"),
+          playerPseudoUnpainted: !player.hasAttribute("data-ob-pa"),
+          controlsKept: !ctrl.hasAttribute("data-ob-bg") && !ctrl.hasAttribute("data-ob-gi"),
+          photoEmptyUnpainted: !pe.hasAttribute("data-ob-bg"),
+          thumbFadeKept: !tf.hasAttribute("data-ob-fade") && !tf.hasAttribute("data-ob-bg"),
+          pseudoFade: pan.getAttribute("data-ob-pb") === "fl" && pan.getAttribute("data-ob-pa") === "fr",
+          realFade: rf.getAttribute("data-ob-fade") === "fr",
+          webkitFade: wf.getAttribute("data-ob-fade") === "fr",
+          logoBarFade: lb.getAttribute("data-ob-pa") === "fr",
+          rippleKept: !rip.hasAttribute("data-ob-pb"),
+          toggleKnobKept: !sw.hasAttribute("data-ob-pa"),
+          scrolledBarThemed: bar.hasAttribute("data-ob-bg") && barNotWhiteInDark && !!rootBg,
+        };
+        const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k);
+        document.body.dataset.r = failed.length ? "FAIL:" + failed.join(",") : "ok";
+      }, 450);
+    }, 250);
+  }, { once: true });
+</script>
+</body></html>

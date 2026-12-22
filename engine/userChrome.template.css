@@ -1,0 +1,423 @@
+/* Omarchy {{DISPLAY_NAME}} — Zen / Firefox browser chrome
+ * Complements zen-themes.css without editing generated mods.
+ * Live colours arrive via browser.theme.update() on the 8 --ob-c-* channels;
+ * static placeholders remain as var() fallbacks for the startup window.
+ */
+
+:root {
+  --ob-font-sans: ui-sans-serif, system-ui, sans-serif;
+  --ob-font-mono: ui-monospace, monospace;
+
+  /* Live theme.update() channel bindings with static startup fallbacks */
+  --ob-c-bg: var(--newtab-background-color, {{BACKGROUND}});
+  --ob-c-fg: var(--newtab-text-primary-color, {{FOREGROUND}});
+  --ob-c-elevated: var(--newtab-background-color-secondary, {{ELEVATED}});
+  --ob-c-accent: var(--lwt-tab-line-color, {{ACCENT}});
+  --ob-c-border: var(--lwt-background-tab-separator-color, {{BORDER}});
+  --ob-c-comment: var(--lwt-accent-color-inactive, {{COMMENT}});
+  --ob-c-accent-hover: var(--lwt-toolbar-field-highlight, {{ACCENT_HOVER}});
+  --ob-c-subtle: var(--lwt-toolbar-field-highlight-text, {{SUBTLE}});
+
+  /* Zen chrome & wrapper surfaces */
+  --zen-navigator-toolbox-background: var(--ob-c-bg) !important;
+  --zen-main-browser-background: var(--ob-c-bg) !important;
+  --zen-main-browser-background-toolbar: var(--ob-c-bg) !important;
+  --zen-themed-toolbar-bg-transparent: var(--ob-c-bg) !important;
+  --zen-primary-color: var(--ob-c-accent) !important;
+  --zen-colors-primary: color-mix(in srgb, var(--ob-c-accent) 20%, var(--ob-c-bg) 80%) !important;
+  --zen-colors-secondary: var(--ob-c-subtle) !important;
+  --zen-colors-tertiary: var(--ob-c-elevated) !important;
+  --zen-colors-border: var(--ob-c-border) !important;
+  --zen-colors-input-bg: var(--ob-c-elevated) !important;
+  --zen-urlbar-background: var(--ob-c-elevated) !important;
+  --zen-toolbar-element-bg: var(--ob-c-elevated) !important;
+  --zen-toolbar-element-bg-hover: var(--ob-c-subtle) !important;
+
+  /* Firefox / Gecko 160 toolbar, frame, tab, field & panel tokens */
+  --toolbar-background-color: var(--ob-c-bg) !important;
+  --toolbox-background-color: var(--ob-c-bg) !important;
+  --toolbox-background-color-inactive: var(--ob-c-bg) !important;
+  --toolbar-color: var(--ob-c-fg) !important;
+  --toolbar-text-color: var(--ob-c-fg) !important;
+  --toolbox-textcolor: var(--ob-c-fg) !important;
+  --toolbar-field-background-color: var(--ob-c-elevated) !important;
+  --toolbar-field-background-color-focus: var(--ob-c-subtle) !important;
+  --toolbar-field-text-color: var(--ob-c-fg) !important;
+  --toolbar-field-text-color-focus: var(--ob-c-fg) !important;
+  --toolbar-field-border-color: var(--ob-c-border) !important;
+  --toolbar-field-border-color-focus: var(--ob-c-accent) !important;
+  --lwt-accent-color: var(--ob-c-bg) !important;
+  --lwt-text-color: var(--ob-c-fg) !important;
+  --tab-background-color-selected: var(--ob-c-elevated) !important;
+  --tab-text-color-selected: var(--ob-c-fg) !important;
+  --tab-border-color-selected: var(--ob-c-accent) !important;
+  --arrowpanel-background: var(--ob-c-elevated) !important;
+  --arrowpanel-border-color: var(--ob-c-border) !important;
+  --panel-background-color: var(--ob-c-elevated) !important;
+  --panel-text-color: var(--ob-c-fg) !important;
+  --panel-border-color: var(--ob-c-border) !important;
+  --urlbarview-background-color-selected: color-mix(in srgb, var(--ob-c-accent) 14%, var(--ob-c-elevated)) !important;
+  --urlbarview-text-color-selected: var(--ob-c-fg) !important;
+  --urlbarview-separator-color: var(--ob-c-border) !important;
+  --urlbarview-text-color-action: var(--ob-c-fg) !important;
+  --urlbarview-text-color-secondary: var(--ob-c-comment) !important;
+  --chrome-content-separator-color: var(--ob-c-border) !important;
+  --sidebar-background-color: var(--ob-c-bg) !important;
+  --sidebar-text-color: var(--ob-c-fg) !important;
+  --sidebar-border-color: var(--ob-c-border) !important;
+  --focus-outline-color: var(--ob-c-accent) !important;
+  /* Firefox RFP letterboxing + tab panels default to #2b2a33 in dark mode */
+  --tabpanel-background-color: var(--ob-c-bg) !important;
+}
+
+/* Sidebar subdocuments receive sidebar_highlight via contentTheme.js, not tab_line */
+:root[lwt-sidebar-highlight] {
+  --ob-c-accent: var(--lwt-sidebar-highlight-background-color, {{ACCENT}});
+}
+
+*, :root, window, dialog, prefwindow, page, wizard {
+  font-family: var(--ob-font-sans) !important;
+}
+
+#urlbar-input, .urlbar-input, .urlbar-input-box,
+input, textarea, button, label, menu, menuitem, tab, hbox, vbox, box {
+  font-family: var(--ob-font-sans) !important;
+}
+
+code, pre, .devtools-monospace, .CodeMirror, [class*="monospace"] {
+  font-family: var(--ob-font-mono) !important;
+}
+
+#zen-main-app-wrapper,
+#zen-appcontent-wrapper,
+.zen-toolbar-background,
+#navigator-toolbox,
+#titlebar,
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar,
+#zen-appcontent-navbar-container,
+#zen-sidebar-top-buttons,
+.sidebar-splitter,
+#sidebar-box,
+#sidebar-header {
+  background: var(--ob-c-bg) !important;
+  color: var(--ob-c-fg) !important;
+  border-color: var(--ob-c-border) !important;
+}
+
+#urlbar,
+.urlbar-background,
+#urlbar[breakout-extend] .urlbar-background,
+#searchbar,
+.searchbar-textbox {
+  background: var(--ob-c-elevated) !important;
+  background-color: var(--ob-c-elevated) !important;
+  color: var(--ob-c-fg) !important;
+  border-color: var(--ob-c-border) !important;
+  backdrop-filter: none !important;
+}
+
+#urlbar:not([focused]) > .urlbar-background {
+  border: 1px solid var(--ob-c-border) !important;
+}
+
+#urlbar:focus-within > .urlbar-background,
+#urlbar[breakout][breakout-extend] > .urlbar-background,
+#urlbar[usertyping][focused] > .urlbar-background {
+  border: 1px solid var(--ob-c-accent) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ob-c-accent) 55%, transparent) !important;
+}
+
+.urlbar-input::placeholder,
+.searchbar-textbox::placeholder,
+.findbar-textbox::placeholder {
+  color: var(--ob-c-comment) !important;
+  opacity: 1 !important;
+}
+
+/* Neutralise toolbar_field_highlight / toolbar_field_highlight_text channel side effects */
+.urlbar-input::selection,
+.urlbar-input:not(:focus)::selection,
+.searchbar-textbox::selection,
+.searchbar-textbox:not(:focus-within)::selection,
+.findbar-textbox::selection,
+.findbar-textbox:not(:focus)::selection {
+  background-color: color-mix(in srgb, var(--ob-c-accent) 30%, var(--ob-c-elevated)) !important;
+  color: var(--ob-c-fg) !important;
+}
+
+.tab-background {
+  background-color: var(--ob-c-bg) !important;
+  border-color: transparent !important;
+}
+
+.tabbrowser-tab[selected] .tab-background,
+.tabbrowser-tab:hover .tab-background {
+  background-color: var(--ob-c-elevated) !important;
+  border-color: var(--ob-c-border) !important;
+}
+
+.tabbrowser-tab:hover:not([selected]) .tab-background {
+  border-color: var(--ob-c-accent-hover) !important;
+}
+
+.tabbrowser-tab[selected] .tab-background {
+  border-top: 2px solid var(--ob-c-accent) !important;
+}
+
+.tab-text,
+.tab-label,
+#urlbar-input,
+.urlbar-input,
+.identity-box-label,
+toolbarbutton,
+toolbar .toolbarbutton-1,
+#zen-workspaces-button,
+#PanelUI-button {
+  color: var(--ob-c-fg) !important;
+}
+
+toolbarbutton:hover,
+toolbarbutton:is([open], [checked]) {
+  background-color: color-mix(in srgb, var(--ob-c-accent) 16%, var(--ob-c-bg)) !important;
+  color: var(--ob-c-fg) !important;
+}
+
+menupopup,
+panel,
+.popup-internal-box,
+#tabContextMenu,
+#contentAreaContextMenu {
+  background-color: var(--ob-c-elevated) !important;
+  color: var(--ob-c-fg) !important;
+  border-color: var(--ob-c-border) !important;
+}
+
+menuitem:hover,
+menu:hover,
+menucaption:hover {
+  background-color: color-mix(in srgb, var(--ob-c-accent) 18%, var(--ob-c-elevated)) !important;
+  color: var(--ob-c-fg) !important;
+}
+
+#zen-browser-tabs,
+.zen-workspace-tabs-section,
+#tabs-newtab-button,
+#zen-essentials,
+#zen-folders-sidebar {
+  background-color: var(--ob-c-bg) !important;
+  color: var(--ob-c-fg) !important;
+}
+
+#tabbrowser-tabpanels,
+.browserSidebarContainer,
+#browser {
+  background-color: var(--ob-c-bg) !important;
+}
+
+/* Neutralise frame_inactive channel + browser-shared.css background-image on findbar */
+findbar,
+.browserContainer > findbar,
+.browserContainer > findbar:-moz-window-inactive,
+.statusbar,
+#statuspanel-label {
+  background-color: var(--ob-c-elevated) !important;
+  background-image: none !important;
+  color: var(--ob-c-fg) !important;
+  border-color: var(--ob-c-border) !important;
+}
+
+.findbar-textbox {
+  background-color: var(--ob-c-elevated) !important;
+  color: var(--ob-c-fg) !important;
+  border-color: var(--ob-c-border) !important;
+}
+
+.findbar-textbox:focus {
+  background-color: var(--ob-c-subtle) !important;
+  color: var(--ob-c-fg) !important;
+  outline-color: var(--ob-c-accent) !important;
+}
+
+*:focus-visible {
+  outline-color: var(--ob-c-accent) !important;
+}
+
+/* Zen sidebar / compact / single-toolbar layouts */
+:root[zen-compact-mode="true"] #navigator-toolbox,
+:root[zen-single-toolbar="true"] #navigator-toolbox,
+:root[zen-sidebar-expanded="true"] #navigator-toolbox,
+#zen-sidebar-foot-buttons,
+#zen-essentials,
+.zen-essentials-container,
+zen-workspace,
+#zen-workspaces-button,
+#zen-current-workspace-indicator,
+#zen-media-controls-toolbar,
+#zen-split-view-modifier-button {
+  background-color: var(--ob-c-bg) !important;
+  color: var(--ob-c-fg) !important;
+  border-color: var(--ob-c-border) !important;
+}
+
+#zen-sidebar-top-buttons,
+#zen-appcontent-navbar-wrapper,
+#zen-appcontent-navbar-container,
+#zen-sidebar-splitter,
+.zen-sidebar-action-button {
+  background-color: var(--ob-c-bg) !important;
+  color: var(--ob-c-fg) !important;
+}
+
+.tabbrowser-tab[selected] .tab-label,
+.tabbrowser-tab:hover .tab-label {
+  color: var(--ob-c-fg) !important;
+}
+
+/* Override zen-themes popout urlbar shadow */
+#urlbar:is([breakout][breakout-extend], [breakout][usertyping][focused]) {
+  border-color: var(--ob-c-accent) !important;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--ob-c-accent) 22%, transparent) !important;
+}
+
+/* New-tab / blank internals */
+#newtab-customize-menu,
+#customizationui-widget-panel,
+#customization-container,
+#customization-footer {
+  background-color: var(--ob-c-bg) !important;
+  color: var(--ob-c-fg) !important;
+}
+
+#sidebar-switcher-target,
+#sidebar-switcher-arrow,
+#sidebar-menu,
+.bookmark-item,
+.treecol-text {
+  color: var(--ob-c-fg) !important;
+}
+
+#downloadsListBox,
+#downloadsPanel,
+#unified-extensions-panel,
+#unified-extensions-view {
+  background-color: var(--ob-c-elevated) !important;
+  color: var(--ob-c-fg) !important;
+}
+
+#zen-split-group-splitter,
+.split-view-sidebrowser,
+#zen-splitter,
+.zen-split-group,
+.zen-glance-sidebar,
+#zen-glance-sidebar,
+#zen-view-sidebar,
+.notificationbox,
+#alltabs-button,
+#zen-welcome-page,
+#zen-welcome-start-button {
+  background-color: var(--ob-c-bg) !important;
+  border-color: var(--ob-c-border) !important;
+  color: var(--ob-c-fg) !important;
+}
+
+#zen-welcome-start-button:hover,
+#zen-welcome-start-button:focus-visible {
+  background-color: color-mix(in srgb, var(--ob-c-accent) 22%, var(--ob-c-elevated)) !important;
+  color: var(--ob-c-fg) !important;
+}
+
+#navigator-toolbox,
+#titlebar {
+  scrollbar-color: var(--ob-c-border) var(--ob-c-bg) !important;
+}
+
+#identity-box,
+#tracking-protection-icon-container,
+#urlbar-search-mode-indicator {
+  color: var(--ob-c-fg) !important;
+}
+
+#star-button[starred="true"] {
+  fill: var(--ob-c-accent) !important;
+}
+
+/* Context menus / autocomplete */
+#urlbar,
+.urlbar,
+.urlbarView {
+  --urlbarview-background-color-selected: color-mix(in srgb, var(--ob-c-accent) 14%, var(--ob-c-elevated)) !important;
+  --urlbarview-text-color-selected: var(--ob-c-fg) !important;
+  --urlbarview-separator-color: var(--ob-c-border) !important;
+  --urlbarview-text-color-action: var(--ob-c-fg) !important;
+  --urlbarview-text-color-secondary: var(--ob-c-comment) !important;
+}
+
+#PopupAutoComplete > richlistbox,
+#PopupAutoComplete > panel,
+.autocomplete-richlistbox,
+.urlbarView-row {
+  background-color: var(--ob-c-elevated) !important;
+  color: var(--ob-c-fg) !important;
+}
+
+.urlbarView-url,
+.urlbarView-title-separator::before {
+  color: var(--ob-c-comment) !important;
+}
+
+.urlbarView-row:hover,
+.urlbarView-row[selected] {
+  background-color: color-mix(in srgb, var(--ob-c-accent) 14%, var(--ob-c-elevated)) !important;
+  color: var(--ob-c-fg) !important;
+}
+
+.urlbarView-row:hover *,
+.urlbarView-row[selected] *,
+.urlbarView-row[selected] .urlbarView-title-separator::before {
+  color: var(--ob-c-fg) !important;
+}
+
+#zen-edit-profile-dialog,
+#zenEditBookmarkPanel,
+#editBookmarkPanel {
+  background-color: var(--ob-c-bg) !important;
+  color: var(--ob-c-fg) !important;
+}
+
+/* Letterboxing — RFP margins + Zen "Better Letterboxing" mod (must beat zen-themes.css) */
+.letterboxing {
+  --letterboxing-bgcolor: var(--ob-c-bg) !important;
+}
+
+.browserContainer,
+.letterboxing .browserContainer,
+.letterboxing.letterboxing-ready .browserContainer,
+#tabbrowser-tabpanels,
+.browserStack,
+.stack,
+#browser,
+#appcontent,
+.browserSidebarContainer,
+moz-dialog,
+#fullscr-toggler {
+  background-color: var(--ob-c-bg) !important;
+}
+
+.browserContainer,
+.letterboxing .browserContainer,
+.letterboxing.letterboxing-ready .browserContainer:not(.responsive-mode) {
+  background: linear-gradient(
+    90deg,
+    var(--ob-c-comment) 0%,
+    color-mix(in srgb, var(--ob-c-accent) 70%, var(--ob-c-bg)) 55%,
+    var(--ob-c-accent) 100%
+  ) !important;
+}
+
+stack > browser,
+.browserContainer > browser {
+  border-radius: 10px !important;
+}

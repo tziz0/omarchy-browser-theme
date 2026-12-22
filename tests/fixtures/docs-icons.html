@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Docs icons, flat toolbar, triangles, and inputs regressions</title>
+<style>
+  body { margin: 0; background: #f9fbfd; color: #1f1f1f; font: 15px/1.45 sans-serif; padding: 16px; }
+  .title-wrap { position: relative; display: inline-block; margin-bottom: 12px; }
+  .title-sizer { font-size: 18px; padding: 4px 8px; color: #1f1f1f; }
+  .title-overlay { position: absolute; inset: 0; width: 100%; box-sizing: border-box; font-size: 18px; padding: 4px 8px;
+    color: transparent; background: transparent; border: 1px solid transparent; }
+  .inline-input { font-size: 15px; padding: 4px 8px; color: #1f1f1f; background: transparent; border: 1px solid transparent; }
+  .fill-input { font-size: 15px; padding: 4px 8px; color: transparent; -webkit-text-fill-color: #1f1f1f; background: #fff; border: 1px solid #c4c7c5; }
+  .toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 24px; background: #edf2fa; margin-bottom: 16px; }
+  .tb-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+    border: 0; border-radius: 4px; background: #edf2fa; color: #444746; }
+  .bordered-btn { padding: 6px 12px; border: 1px solid #c4c7c5; border-radius: 6px; background: #fff; color: #1f1f1f; }
+  .mask-icon { width: 20px; height: 20px; background-color: #444746;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z'/%3E%3C/svg%3E");
+    mask-repeat: no-repeat; mask-size: contain; }
+  .svg-bg-dark { width: 20px; height: 20px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23444746' d='M2 2h12v12H2z'/%3E%3C/svg%3E") no-repeat center/contain; }
+  .svg-bg-color { width: 20px; height: 20px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%234f46e5'/%3E%3C/svg%3E") no-repeat center/contain; }
+  .sprite-box { width: 18px; height: 18px; overflow: hidden; position: relative; }
+  .sprite-img { position: absolute; left: -20px; top: -20px; width: 200px; height: 200px; }
+  .avatar-box { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; position: relative; display: inline-block; }
+  .avatar-img { position: absolute; left: -10px; top: -10px; width: 64px; height: 64px; }
+  .tri { display: inline-block; width: 0; height: 0; border-left: 5px solid transparent;
+    border-right: 5px solid transparent; border-top: 5px solid #444746; }
+  .tri-bb { display: inline-block; box-sizing: border-box; width: 10px; height: 5px;
+    border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5px solid #444746; }
+  .sliver { width: 32px; height: 3px; background: #1a73e8; margin: 8px 0; }
+</style></head><body>
+<div class="title-wrap">
+  <span class="title-sizer">Capstone Fall Final Report</span>
+  <input id="title-overlay" class="title-overlay" value="Capstone Fall Final Report" aria-label="Document title">
+</div>
+<p>
+  <input id="inline-input" class="inline-input" value="100%" aria-label="Zoom">
+  <input id="fill-input" class="fill-input" value="Visible text fill" aria-label="Fill input">
+</p>
+
+<div id="toolbar" class="toolbar" role="toolbar">
+  <div id="flat-btn" class="tb-btn" role="button" aria-label="Undo">
+    <svg id="svg-fill-icon" width="20" height="20" viewBox="0 0 24 24"><path id="svg-fill-path" fill="#444746" d="M12 4l-8 8 8 8"/></svg>
+  </div>
+  <div class="tb-btn" role="button" aria-label="Graph">
+    <svg id="svg-stroke-icon" width="20" height="20" viewBox="0 0 24 24"><path id="svg-stroke-path" fill="none" stroke="#141413" stroke-width="2" d="M4 12h16"/></svg>
+  </div>
+  <div class="tb-btn" role="button" aria-label="Check">
+    <svg id="svg-twotone" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#222"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/></svg>
+  </div>
+  <div class="tb-btn" role="button" aria-label="Docs">
+    <svg id="svg-brand" width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="2" width="18" height="20" rx="2" fill="#4285f4"/></svg>
+  </div>
+  <div class="tb-btn" role="button" aria-label="Menu"><span id="mask-icon" class="mask-icon"></span></div>
+  <div class="tb-btn" role="button" aria-label="DarkData"><span id="svg-bg-dark" class="svg-bg-dark"></span></div>
+  <div class="tb-btn" role="button" aria-label="ColorData"><span id="svg-bg-color" class="svg-bg-color"></span></div>
+  <div class="tb-btn" role="button" aria-label="Sprite"><span class="sprite-box"><img id="sprite-img" class="sprite-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=" alt=""></span></div>
+  <span class="avatar-box"><img id="avatar-img" class="avatar-img" src="thumb.jpg" alt=""></span>
+  <span id="tri" class="tri"></span>
+  <span id="tri-bb" class="tri-bb"></span>
+</div>
+
+<p><button id="bordered-btn" class="bordered-btn">Save changes</button></p>
+<div id="sliver" class="sliver"></div>
+
+<script>
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      const scheme = getComputedStyle(document.documentElement).getPropertyValue("--ob-scheme").trim();
+      const dark = scheme === "dark";
+      const tb = document.getElementById("toolbar");
+      const flat = document.getElementById("flat-btn");
+      const bordered = document.getElementById("bordered-btn");
+      const fillPath = document.getElementById("svg-fill-path");
+      const strokePath = document.getElementById("svg-stroke-path");
+      const twoTone = document.getElementById("svg-twotone");
+      const brand = document.getElementById("svg-brand");
+      const mask = document.getElementById("mask-icon");
+      const bgDark = document.getElementById("svg-bg-dark");
+      const bgColor = document.getElementById("svg-bg-color");
+      const sprite = document.getElementById("sprite-img");
+      const avatar = document.getElementById("avatar-img");
+      const tri = document.getElementById("tri");
+      const triCs = getComputedStyle(tri);
+      const triBb = document.getElementById("tri-bb");
+      const triBbCs = getComputedStyle(triBb);
+      const sliver = document.getElementById("sliver");
+      const overlay = document.getElementById("title-overlay");
+      const inlineInp = document.getElementById("inline-input");
+      const fillInp = document.getElementById("fill-input");
+      const checks = {
+        flatBtnSameSurf: flat.getAttribute("data-ob-bg") === tb.getAttribute("data-ob-bg"),
+        borderedBtnRaised: bordered.getAttribute("data-ob-bg") === "2" || bordered.getAttribute("data-ob-bg") === "3",
+        svgFill: dark ? fillPath.getAttribute("data-ob-sf") === "f" : !fillPath.hasAttribute("data-ob-sf"),
+        svgStroke: dark ? (strokePath.getAttribute("data-ob-ss") === "f" && getComputedStyle(strokePath).fill === "none") : !strokePath.hasAttribute("data-ob-ss"),
+        svgTwoTone: dark ? twoTone.getAttribute("data-ob-ic") === "1" : !twoTone.hasAttribute("data-ob-ic"),
+        svgBrandKept: !brand.hasAttribute("data-ob-ic") && !brand.firstElementChild.hasAttribute("data-ob-sf"),
+        maskIcon: mask.getAttribute("data-ob-mk") === "f" || mask.getAttribute("data-ob-mk") === "m",
+        bgDarkSvg: dark ? bgDark.getAttribute("data-ob-ic") === "1" : !bgDark.hasAttribute("data-ob-ic"),
+        bgColorSvgKept: !bgColor.hasAttribute("data-ob-ic"),
+        pngSprite: dark ? sprite.getAttribute("data-ob-ic") === "1" : !sprite.hasAttribute("data-ob-ic"),
+        circularJpgAvatarKept: !avatar.hasAttribute("data-ob-ic"),
+        triContentBox: tri.getAttribute("data-ob-bdt") === "t" && triCs.borderLeftColor === "rgba(0, 0, 0, 0)" && triCs.borderRightColor === "rgba(0, 0, 0, 0)",
+        triBorderBox: triBb.getAttribute("data-ob-bdt") === "t" && triBbCs.borderLeftColor === "rgba(0, 0, 0, 0)" && triBbCs.borderRightColor === "rgba(0, 0, 0, 0)",
+        sliverKept: !sliver.hasAttribute("data-ob-bg"),
+        overlayInputTrans: overlay.getAttribute("data-ob-in") === "t" && getComputedStyle(overlay).color === "rgba(0, 0, 0, 0)",
+        inlineInputClean: inlineInp.getAttribute("data-ob-in") === "0" && getComputedStyle(inlineInp).borderTopColor === "rgba(0, 0, 0, 0)",
+        fillInputThemed: !fillInp.hasAttribute("data-ob-in"),
+      };
+      const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k);
+      document.body.dataset.r = failed.length ? "FAIL:" + failed.join(",") : "ok";
+    }, 350);
+  }, { once: true });
+</script>
+</body></html>

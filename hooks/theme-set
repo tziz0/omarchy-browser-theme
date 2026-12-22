@@ -1,0 +1,46 @@
+#!/bin/bash
+# Omarchy hook: apply matching browser theme when desktop theme changes.
+
+set -euo pipefail
+# Hook start time: the engine measures switch latency from here to a repainted tab.
+OB_T_HOOK="$(date +%s%3N)"
+export OB_T_HOOK
+
+THEME_SLUG=$(echo "${1:-}" | tr '[:upper:]' '[:lower:]' | tr ' ' '-' | tr -d '()')
+USER_HOME="${HOME}"
+BROWSER_ROOT="${USER_HOME}/.config/omarchy/browser"
+APPLY_SCRIPT="${BROWSER_ROOT}/apply-browser-theme.sh"
+THEMES_JSON="${BROWSER_ROOT}/themes.json"
+SYNC_SCRIPT="${BROWSER_ROOT}/sync-theme-palette.py"
+LOG_FILE="${BROWSER_ROOT}/apply.log"
+
+if [[ -z "$THEME_SLUG" || ! -f "$APPLY_SCRIPT" || ! -f "$SYNC_SCRIPT" ]]; then
+  exit 0
+fi
+
+# disable-browser-theming.sh was run; stay off until apply-browser-theme.sh runs by hand.
+[[ -e "${BROWSER_ROOT}/theming-disabled" ]] && exit 0
+
+OMARCHY_USER_HOME="$USER_HOME" python3 "$SYNC_SCRIPT" --ensure-manifest >/dev/null 2>&1 || true
+
+if ! python3 - "$THEMES_JSON" "$THEME_SLUG" <<'PY'
+import json, pathlib, sys
+data = json.loads(pathlib.Path(sys.argv[1]).read_text())
+raise SystemExit(0 if sys.argv[2] in data else 1)
+PY
+then
+  exit 0
+fi
+
+# Keep the log to the last few applies; it is written on every theme change.
+if [[ -f "$LOG_FILE" ]] && (( $(wc -l <"$LOG_FILE") > 400 )); then
+  tail -n 200 "$LOG_FILE" >"${LOG_FILE}.tmp" && mv "${LOG_FILE}.tmp" "$LOG_FILE"
+fi
+
+{
+  echo "=== $(date -Iseconds) theme-set ${THEME_SLUG} ==="
+  OMARCHY_USER_HOME="$USER_HOME" bash "$APPLY_SCRIPT" "$THEME_SLUG"
+} >>"$LOG_FILE" 2>&1 || {
+  echo "browser theme hook: apply failed for ${THEME_SLUG} (see ${LOG_FILE})" >&2
+  exit 1
+}

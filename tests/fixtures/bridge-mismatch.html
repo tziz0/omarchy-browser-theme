@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Mismatching canvas on an early-registered host</title>
+<style>
+:root { --color-canvas-default: #447799; }
+body { background: #fff; color: #202122; }
+@media (prefers-color-scheme: light) {
+  body { background: #101418; color: #eaecf0; }
+}
+html[data-recovered] body { background: #fff; color: #202122; }
+@media (prefers-color-scheme: dark) {
+  html[data-recovered] body { background: #101418; color: #eaecf0; }
+}
+</style>
+<script>
+window.bridgeAtStart = getComputedStyle(document.documentElement).getPropertyValue("--ob-bridge-early").trim();
+if (location.search === "?recover") {
+  addEventListener("load", () => { document.documentElement.dataset.recovered = ""; }, { once: true });
+}
+</script>
+<h1>Different canvas on the same host</h1>
+<img src="thumb.jpg?bridge-retry" alt="">
+</html>

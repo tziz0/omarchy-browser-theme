@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Pin how the page engine treats a host, then re-apply.
+
+Everywhere mode repaints unless an off, media or user harmonize pin applies.
+Native mode honours pins and classifies hosts without a pin.
+
+  ./tier                        show curated pin counts and user overrides
+  ./tier example.com repaint    force the full palette repaint
+  ./tier example.com harmonize  tint only; trust the site's own scheme
+  ./tier example.com media      never repaint, black letterbox
+  ./tier example.com off        no theming at all
+  ./tier example.com auto       drop the user pin and forget learned verdicts
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parent
+TIERS = ("off", "media", "harmonize", "repaint", "auto")
+
+
+def normalise(value: str) -> str:
+    if "//" in value:
+        value = urlparse(value).hostname or value
+    return value.strip().lower().lstrip(".").split("/")[0].removesuffix(".")
+
+
+def show() -> int:
+    curated = json.loads((ROOT / "hosts.json").read_text())
+    overrides = json.loads((ROOT / "overrides.json").read_text())
+    for tier in ("off", "media", "harmonize", "repaint"):
+        hosts = curated.get(tier, [])
+        print(f"{tier:10s} {len(hosts):3d} curated  {', '.join(hosts[:6])}{' …' if len(hosts) > 6 else ''}")
+    pins = {h: t for h, t in overrides.items() if not h.startswith("_")}
+    print(f"\noverrides  {len(pins)}")
+    for host, tier in sorted(pins.items()):
+        print(f"  {host:40s} {tier}")
+    print("\nAll three browsers keep learned verdicts in the extension's own storage.")
+    print("Inspect the extension at chrome://extensions in Chromium or about:debugging in Zen.")
+    return 0
+
+
+def main() -> int:
+    args = [a for a in sys.argv[1:] if a != "--no-apply"]
+    if not args:
+        return show()
+    if len(args) != 2 or args[1] not in TIERS:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+
+    host, tier = normalise(args[0]), args[1]
+    if not host:
+        print("error: could not read a hostname from that argument", file=sys.stderr)
+        return 2
+    if ":" in host or "[" in host:
+        # Match patterns cannot take a subdomain wildcard on an IPv6 literal.
+        print("error: IPv6 addresses cannot be pinned", file=sys.stderr)
+        return 2
+
+    path = ROOT / "overrides.json"
+    data = json.loads(path.read_text())
+    data.pop(host + ".", None)
+    if tier == "auto":
+        data.setdefault("_forget", {})[host] = time.time_ns() // 1_000_000
+    # An explicit auto entry cancels a curated harmonize pin in native mode.
+    if tier == "auto" and host in json.loads((ROOT / "hosts.json").read_text()).get("harmonize", []):
+        data[host] = "auto"  # explicit un-pin of a curated host
+    elif tier == "auto":
+        data.pop(host, None)
+    else:
+        data[host] = tier
+    path.write_text(json.dumps(data, indent=2) + "\n")
+    print(f"{host} → {tier}")
+
+    if "--no-apply" in sys.argv:
+        return 0
+    slug = (ROOT / "active-theme").read_text().strip()
+    return subprocess.run(["bash", str(ROOT / "apply-browser-theme.sh"), slug]).returncode
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

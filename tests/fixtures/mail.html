@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Inbox - fixture mail</title>
+<style>
+/* Gmail-like shell: theme photo on a positioned layer, white reading card above it */
+body{margin:0;font:14px/1.45 Arial,sans-serif;color:#202124;background:#f6f8fc}
+.theme{position:fixed;inset:0;background:url(canyon.jpg) center/cover;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1;display:flex;gap:16px;padding:12px}
+.nav{width:200px;color:#fff}
+.nav a{display:block;color:#fff;text-decoration:none;padding:6px 12px;border-radius:0 16px 16px 0}
+.nav a.on{background:rgba(255,255,255,.3);font-weight:bold}
+.main{flex:1;background:#fff;border-radius:16px;padding:16px 24px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.subject{font-size:22px;color:#1f1f1f;margin:0 0 8px}
+.from{color:#5e5e5e;font-size:12px}
+.msg{border-top:1px solid #e0e0e0;padding:12px 0}
+.a3s{font:small/1.5 Arial,sans-serif}
+</style></head>
+<body>
+<div class="theme"></div>
+<div class="app">
+ <div class="nav"><a class="on" href="#">Inbox</a><a href="#">Starred</a><a href="#">Sent</a><span>Labels</span></div>
+ <div class="main" role="main">
+  <h2 class="subject">Four light-locked emails</h2>
+
+  <!-- Student Union: table with inline white backgrounds and dark inline text -->
+  <div class="msg"><div class="from">Student Union &lt;news@union.test&gt;</div>
+  <div class="a3s" id="union">
+   <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background-color:#ffffff"><tr><td align="center">
+    <table width="560" cellpadding="16" style="background-color:#ffffff;border:1px solid #dddddd">
+     <tr><td style="background-color:#d4145a;color:#ffffff;font-size:20px;font-weight:bold">Student Union Weekly</td></tr>
+     <tr><td style="background-color:#ffffff;color:#222222;font-family:Georgia,serif">
+       <p style="margin:0 0 10px">Hi there, here is what is happening on campus this week.</p>
+       <span style="color:#333333">Clubs fair runs Tuesday in Vari Hall.</span><br>
+       <font color="#555555" size="2">Unsubscribe any time from the footer.</font>
+       <center style="color:#444">Centered notice in a center element</center>
+     </td></tr>
+     <tr><td bgcolor="#ffffff" style="color:#666666">Plain td text with bgcolor attribute.</td></tr>
+     <tr><td align="center"><table cellpadding="10"><tr><td bgcolor="#1a73e8" style="border-radius:4px"><a href="#" style="color:#ffffff;text-decoration:none;font-weight:bold">Read more</a></td></tr></table></td></tr>
+    </table></td></tr></table>
+  </div></div>
+
+  <!-- University: pale grey notice box inside a white card -->
+  <div class="msg"><div class="from">Example University &lt;registrar@university.test&gt;</div>
+  <div class="a3s" id="university">
+   <div style="background:#ffffff;padding:16px;max-width:600px">
+    <p style="color:#4a4a4a">Dear student, your enrolment appointment is available.</p>
+    <table width="100%"><tr><td style="background-color:#f2f2f2;padding:12px;color:#333">
+      <strong>Please note:</strong> appointments are assigned by year level.
+      <div style="color:#555">Contact the Registrar if the date looks wrong.</div>
+    </td></tr></table>
+    <p style="color:#8a8a8a;font-size:11px">This message was sent to you as a student.</p>
+   </div>
+  </div></div>
+
+  <!-- Courses: dark purple header panel, white body -->
+  <div class="msg"><div class="from">Courses &lt;noreply@courses.test&gt;</div>
+  <div class="a3s" id="courses">
+   <table width="100%" style="background:#ffffff"><tr><td style="background:#3c2a5c;color:#ffffff;padding:14px">
+     <h3 style="color:#ffffff;margin:0">EECS 2030 digest</h3>
+     <span style="color:#d8cff0">3 new posts in the forum</span>
+   </td></tr><tr><td style="padding:12px;color:#333333">
+     <a href="#" style="color:#5b3fa0">Assignment 2 clarification</a> by the course instructor.
+   </td></tr></table>
+  </div></div>
+
+  <!-- Reminder: plain email, no own background -->
+  <div class="msg"><div class="from">Reminder &lt;bot@reminder.test&gt;</div>
+  <div class="a3s" id="bee">
+   <div>You are on track for <b>read-books</b>. Safe for 3 days.</div>
+   <div style="color:#777">Reply to this email with your data point.</div>
+  </div></div>
+
+  <!-- Text over an inline background image, and a gradient button -->
+  <div class="msg"><div class="from">Promo &lt;deals@promo.test&gt;</div>
+  <div class="a3s" id="promo">
+   <table width="600" cellpadding="24"><tr><td background="hero.jpg" style="background-image:url(hero.jpg);background-size:cover;color:#3a1d10;font-size:18px">
+     Summer sale on hiking gear, text sits straight on the photo.
+   </td></tr></table>
+   <p><a href="#" style="display:inline-block;padding:8px 16px;background:linear-gradient(#ffffff,#dddddd);color:#333333;border:1px solid #bbb;border-radius:4px;text-decoration:none">Gradient button</a></p>
+  </div></div>
+  <div id="draft" style="background:#fefefe;color:#333">
+    <span contenteditable="false" style="color:#555;transition:color .2s">Draft mention</span>
+  </div>
+  <div style="background:#fefefe;color:#333"><span id="moved" style="color:#555;transition:color .2s">Moved chip</span></div>
+ </div>
+</div>
+<script>
+  // painted | roles left on the mention once the draft turns editable |
+  // any engine attribute added inside the editor afterwards, including the
+  // transition marker on a painted chip moved into it.
+  const draft = document.getElementById("draft");
+  const mention = draft.firstElementChild;
+  const moved = document.getElementById("moved");
+  const ours = (el) => [...el.attributes].some((attr) => attr.name.startsWith("data-ob-"));
+  window.addEventListener("load", () => setTimeout(() => {
+    const painted = mention.hasAttribute("data-ob-fg") && moved.hasAttribute("data-ob-fg");
+    let marked = false;
+    const watch = new MutationObserver((records) => {
+      for (const r of records) {
+        if (r.target !== draft && r.attributeName.startsWith("data-ob-") && r.target.hasAttribute(r.attributeName)) marked = true;
+      }
+    });
+    draft.contentEditable = "true";
+    queueMicrotask(() => {
+      const residue = ours(mention);
+      watch.observe(draft, { attributes: true, subtree: true });
+      draft.append(moved);
+      setTimeout(() => {
+        watch.disconnect();
+        document.body.dataset.r = [painted, residue, marked || ours(mention) || ours(moved)].join("|");
+      }, 600);
+    });
+  }, 350), { once: true });
+</script>
+</body></html>

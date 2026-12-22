@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Skin-like mixed tokens</title>
+<script>window.__early=getComputedStyle(document.documentElement).backgroundColor</script>
+<style>
+:root{--color-background-primary:#fff;--color-background-secondary:#f7f7f7;--color-foreground-primary:#191919;--color-foreground-secondary:#707070;color-scheme:light}
+body{background:var(--color-background-primary);color:var(--color-foreground-primary);font:17px/1.6 system-ui;margin:32px}
+h1,.title{color:#191919}.panel{background:#f7f7f7;color:var(--color-foreground-secondary);padding:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+.card{background:var(--color-background-primary);border:1px solid #ddd;padding:24px}
+</style></head><body><h1>Products with literal heading ink</h1>
+<div class="panel">Token-driven secondary text on a literal pale panel.</div>
+<div class="grid"><div class="card"><h2 class="title">First product</h2><p>Token-driven description.</p></div>
+<div class="card"><h2 class="title">Second product</h2><p>Token-driven description.</p></div></div>
+</body></html>

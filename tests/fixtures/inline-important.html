@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Grades and progress</title>
+<!-- Light-only portal whose skin wins with id-scoped !important rules and
+     author inline !important: a painter that forces its own text
+     colour here puts it on a surface it could not repaint. -->
+<style>
+  html, body { background: #eceff1; }
+  body { margin: 0; font: 16px/1.5 sans-serif; color: #212121; }
+  #hdr .bar { background: #e31837 !important; color: #fff !important; padding: 12px 24px; }
+  #hdr .bar a { color: #fff !important; }
+  #main .panel { background: #fff !important; color: #212121; padding: 20px; margin: 20px; }
+  #main a { color: #b00020 !important; }
+  #main .muted { color: #616161 !important; }
+  .title { -webkit-text-fill-color: #1a1a1a; font-size: 22px; }
+  .editor { background: #fff; color: #222; border: 1px solid #ccc; padding: 10px; min-height: 60px; }
+</style>
+<body>
+  <div id="hdr"><div class="bar"><a href="#home">Student home</a> Grades &amp; Progress</div></div>
+  <div id="main">
+    <div class="panel">
+      <h1 class="title">Course grades</h1>
+      <p>Your final grades for the fall term are listed below. <a href="#help">How grades are calculated</a></p>
+      <p class="muted">Last updated October 2026</p>
+    </div>
+    <div class="panel" style="background: #ffffff !important; color: #222 !important">
+      <p>This notice keeps its own white background and dark text.</p>
+    </div>
+    <div class="panel">
+      <button style="background: #e31837 !important; color: #fff !important; border: 0; padding: 8px 16px">Send</button>
+      <div class="editor" contenteditable="true"><p>Draft message to the instructor</p></div>
+    </div>
+  </div>
+</body>

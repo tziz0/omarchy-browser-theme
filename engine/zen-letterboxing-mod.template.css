@@ -1,0 +1,22 @@
+/* Omarchy {{DISPLAY_NAME}} — letterboxing overrides (loads after Better Letterboxing mod) */
+:root {
+  --tabpanel-background-color: var(--ob-c-bg, {{BACKGROUND}}) !important;
+  --letterboxing-bgcolor: var(--ob-c-bg, {{BACKGROUND}}) !important;
+}
+
+.letterboxing,
+.letterboxing.letterboxing-ready {
+  --letterboxing-bgcolor: var(--ob-c-bg, {{BACKGROUND}}) !important;
+}
+
+.browserContainer,
+.letterboxing .browserContainer,
+.letterboxing.letterboxing-ready .browserContainer,
+.letterboxing.letterboxing-ready .browserContainer:not(.responsive-mode) {
+  background: linear-gradient(
+    90deg,
+    var(--ob-c-comment, {{COMMENT}}) 0%,
+    color-mix(in srgb, var(--ob-c-accent, {{ACCENT}}) 70%, var(--ob-c-bg, {{BACKGROUND}})) 55%,
+    var(--ob-c-accent, {{ACCENT}}) 100%
+  ) !important;
+}

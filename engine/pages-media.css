@@ -1,0 +1,22 @@
+/* Omarchy page engine — media canvas.
+ *
+ * Video and audio apps ship their own dark UI and their own colour-managed
+ * render surfaces. The engine never repaints them; it only makes the letterbox
+ * around the picture black instead of theme-tinted, which is what the content
+ * was graded against.
+ *
+ * Content-script CSS is author origin and lands before the page's own sheets,
+ * so the rule carries :not(#_ob) and !important to outrank the site's own
+ * canvas colour.
+ */
+
+@media screen and (forced-colors: none) {
+  html:not(#_ob) {
+    background-color: #000 !important;
+    background-image: none !important;
+  }
+
+  :root:not(#_ob) {
+    scrollbar-color: var(--ob-border-strong) #000 !important;
+  }
+}
